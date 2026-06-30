@@ -5,7 +5,7 @@
     <version><![CDATA[1.0.0]]></version>
     <description><![CDATA[Google OAuth hub (GSC/GA4) and AI keys manager for Zeyvro modules.]]></description>
     <author><![CDATA[Zeyvro]]></author>
-    <tab><![CDATA[administration]]></tab>
+    <tab><![CDATA[analytics_stats]]></tab>
     <confirmUninstall><![CDATA[¿Desinstalar Zeyvro Connections? Los tokens y configuraciones se conservarán.]]></confirmUninstall>
     <is_configurable>1</is_configurable>
     <need_instance>0</need_instance>
