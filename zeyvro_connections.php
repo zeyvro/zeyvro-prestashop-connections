@@ -15,7 +15,7 @@ require_once dirname(__FILE__) . '/classes/ZeyvroOAuth.php';
 require_once dirname(__FILE__) . '/classes/ZeyvroGSC.php';
 require_once dirname(__FILE__) . '/classes/ZeyvroGA4.php';
 
-class ZeyvroConnections extends Module
+class Zeyvro_connections extends Module
 {
     use ZeyvroModuleTrait;
 
@@ -95,8 +95,10 @@ class ZeyvroConnections extends Module
 
     private function installConfig(): bool
     {
-        $adminDir = str_replace(_PS_ROOT_DIR_ . DIRECTORY_SEPARATOR, '', _PS_ADMIN_DIR_);
-        Configuration::updateValue('ZEYVRO_CONN_ADMIN_DIR', $adminDir);
+        if (defined('_PS_ADMIN_DIR_')) {
+            $adminDir = str_replace(_PS_ROOT_DIR_ . DIRECTORY_SEPARATOR, '', _PS_ADMIN_DIR_);
+            Configuration::updateValue('ZEYVRO_CONN_ADMIN_DIR', $adminDir);
+        }
         return true;
     }
 
@@ -144,9 +146,9 @@ class ZeyvroConnections extends Module
      * Uso en modulos de pago (Modelo B — OPCIONAL, no dependencia dura):
      *   if (Module::isInstalled('zeyvro_connections')) {
      *       require_once _PS_MODULE_DIR_ . 'zeyvro_connections/zeyvro_connections.php';
-     *       $gsc = ZeyvroConnections::getGSC();  // ZeyvroGSC|null
-     *       $ga4 = ZeyvroConnections::getGA4();  // ZeyvroGA4|null
-     *       $key = ZeyvroConnections::getAI('gemini');  // string
+     *       $gsc = Zeyvro_connections::getGSC();  // ZeyvroGSC|null
+     *       $ga4 = Zeyvro_connections::getGA4();  // ZeyvroGA4|null
+     *       $key = Zeyvro_connections::getAI('gemini');  // string
      *   }
      * ======================================================================= */
 
