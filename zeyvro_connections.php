@@ -18,7 +18,7 @@ require_once dirname(__FILE__) . '/classes/ZeyvroConnections.php';
 
 class Zeyvro_connections extends Module
 {
-    use ZeyvroModuleTrait;
+    use ZeyvroConnectionsTrait;
 
     public const ZV_TAB_CLASS    = 'AdminZeyvroConnections';
     public const ZV_TAB_NAME     = 'Connections';

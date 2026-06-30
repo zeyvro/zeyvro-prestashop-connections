@@ -24,7 +24,7 @@ Format: [Keep a Changelog](https://keepachangelog.com/en/1.0.0/) · [Semantic Ve
 - Front controller `Zeyvro_connectionsOauthModuleFrontController` — bypasses maintenance mode for OAuth callback
 - PRESERVATIVE uninstall (tokens and keys survive uninstall/reset)
 - Auto-upgrade §7.1 pattern (reads version from `config.xml`, not `$this->version`)
-- `ZeyvroModuleTrait` integration (ensureTabs, clearAllCaches, auto-repair hook, renderZeyvroAds)
+- `ZeyvroConnectionsTrait` integration (ensureTabs, clearAllCaches, auto-repair hook, renderZeyvroAds) — nombre único por módulo para evitar version-skew con otros módulos Zeyvro coinstalados
 - Translations: ES + EN
 - PrestaShop 8.0 – 9.99.99 compatibility
 - MIT license
