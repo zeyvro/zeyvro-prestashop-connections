@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<module>
+    <name>zeyvro_connections</name>
+    <displayName><![CDATA[Zeyvro Connections]]></displayName>
+    <version><![CDATA[1.0.0]]></version>
+    <description><![CDATA[Hub de conexiones Zeyvro: OAuth Google (GSC + GA4), claves IA (Gemini/OpenAI/Claude). Contrato público para módulos Zeyvro de pago.]]></description>
+    <author><![CDATA[Zeyvro]]></author>
+    <tab><![CDATA[administration]]></tab>
+    <confirmUninstall><![CDATA[¿Desinstalar Zeyvro Connections? Los tokens y configuraciones se conservarán.]]></confirmUninstall>
+    <is_configurable>1</is_configurable>
+    <need_instance>0</need_instance>
+    <limited_countries></limited_countries>
+    <ps_versions_compliancy>
+        <min>8.0.0</min>
+        <max>9.99.99</max>
+    </ps_versions_compliancy>
+</module>

@@ -1,0 +1,30 @@
+# Changelog — zeyvro_connections
+
+All notable changes are documented here.
+Format: [Keep a Changelog](https://keepachangelog.com/en/1.0.0/) · [Semantic Versioning](https://semver.org/)
+
+---
+
+## [1.0.0] — 2026-06-30
+
+### Added
+
+- OAuth2 Google (BYO model B): client_id/secret from customer's Google Cloud project
+- Connect / disconnect Google Search Console (scope: `webmasters.readonly`)
+- Connect / disconnect Google Analytics GA4 (scope: `analytics.readonly`)
+- Auto-refresh of access tokens via refresh_token (no manual re-auth)
+- State anti-CSRF cookie for OAuth flow
+- Site selector for GSC verified properties
+- Property selector for GA4 account summaries
+- AI key storage: Gemini, OpenAI, Claude — with minimal "Test" validation (models list, no generation)
+- BO dashboard card "Tus números de Google" — GSC clicks + impressions 28d, top 5 queries, GA4 sessions (hook `displayDashboardTop`)
+- Health panel: ✅/❌ status for each service + AI key configuration status
+- Public contract: `ZeyvroConnections::getGSC()`, `::getGA4()`, `::getAI($provider)` static methods
+- `AdminZeyvroConnections` BO controller under `AdminZeyvroParent` (Zeyvro menu)
+- Front controller `Zeyvro_connectionsOauthModuleFrontController` — bypasses maintenance mode for OAuth callback
+- PRESERVATIVE uninstall (tokens and keys survive uninstall/reset)
+- Auto-upgrade §7.1 pattern (reads version from `config.xml`, not `$this->version`)
+- `ZeyvroModuleTrait` integration (ensureTabs, clearAllCaches, auto-repair hook, renderZeyvroAds)
+- Translations: ES + EN
+- PrestaShop 8.0 – 9.99.99 compatibility
+- MIT license

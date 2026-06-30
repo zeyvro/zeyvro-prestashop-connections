@@ -1,0 +1,23 @@
+<?php
+/**
+ * Zeyvro — <Module display name>
+ * <One-line description>
+ *
+ * @author    Zeyvro <hello@zeyvro.com>
+ * @copyright 2026 Zeyvro
+ * @license   https://opensource.org/licenses/AFL-3.0 AFL-3.0
+ */
+
+if (!defined('_PS_VERSION_')) {
+    exit;
+}
+
+/**
+ * Upgrade to version X.Y.Z
+ * Summary: <what this upgrade does; "No schema changes" if stub-only>
+ */
+function upgrade_module_X_Y_Z(Module $module): bool
+{
+    // TODO: add upgrade logic here
+    return true;
+}
