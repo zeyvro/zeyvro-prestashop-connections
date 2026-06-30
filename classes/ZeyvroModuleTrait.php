@@ -1,10 +1,14 @@
 <?php
 /**
- * ZeyvroModuleTrait — Base común compartida por todos los módulos Zeyvro.
+ * ZeyvroConnectionsTrait — Base del módulo zeyvro_connections.
  *
- * FUENTE ÚNICA: modulos-prestashop/_shared/ZeyvroModuleTrait.php
- * Se copia VERBATIM en classes/ZeyvroModuleTrait.php de cada módulo.
- * Nunca se modifica por módulo — los cambios van en la fuente y se propagan.
+ * NOMBRE ÚNICO POR MÓDULO (regla REGLAS-DURAS §trampas):
+ * Cada módulo declara su copia del trait con su propio nombre para evitar
+ * version-skew cuando varios módulos Zeyvro coexisten en la misma instancia PS.
+ * El guard if(!trait_exists) con nombre único garantiza que cada módulo carga
+ * SU versión del trait (con renderZeyvroAds y demás métodos actuales).
+ *
+ * Origen: modulos-prestashop/_shared/ZeyvroModuleTrait.php
  *
  * Constantes que el módulo DEBE declarar (como `const` de clase):
  *   ZV_TAB_CLASS   — class_name del tab hijo  (ej. 'AdminZeyvroTurnstile')
@@ -18,7 +22,7 @@
  *
  * @author    Zeyvro
  * @copyright 2026 Zeyvro
- * @license   MIT
+ * @license   https://opensource.org/licenses/MIT  MIT License
  */
 
 if (!defined('_PS_VERSION_')) {
@@ -36,8 +40,8 @@ if (!defined('_PS_VERSION_')) {
 // php-cs-fixer @Symfony incluye `no_alternative_syntax` que lo convertiría a
 // llaves — por eso está excluida en .php-cs-fixer.dist.php. Es una contradicción
 // documentada del Validator; ver REGLAS-DURAS-deploy-git-modulos.md §trampas.
-if (!trait_exists('ZeyvroModuleTrait', false)) :
-trait ZeyvroModuleTrait
+if (!trait_exists('ZeyvroConnectionsTrait', false)) :
+trait ZeyvroConnectionsTrait
 {
     /* =========================================================================
      * TABS — ensureTabs() idempotente, sin early-return
@@ -60,7 +64,7 @@ trait ZeyvroModuleTrait
             return true;
         } catch (\Exception $e) {
             PrestaShopLogger::addLog(
-                '[ZeyvroModuleTrait] ensureTabs error: ' . $e->getMessage(),
+                '[ZeyvroConnectionsTrait] ensureTabs error: ' . $e->getMessage(),
                 3, null, $this->name, 0, true
             );
             return false;
@@ -373,4 +377,4 @@ trait ZeyvroModuleTrait
         return $branding . $grid . '</div>';
     }
 }
-endif; // trait_exists guard
+endif; // ZeyvroConnectionsTrait guard

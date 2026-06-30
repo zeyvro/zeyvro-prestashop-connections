@@ -1,19 +1,20 @@
 {**
  * panel_oauth.tpl — OAuth credentials + connect/disconnect for GSC & GA4.
+ * @license   https://opensource.org/licenses/MIT  MIT License
  *}
 
 <div class="panel zv-panel" id="zv-panel-oauth">
   <div class="panel-heading">
     <i class="material-icons">link</i>
-    {l s='Google OAuth — Tus credenciales' mod='zeyvro_connections'}
+    {l s='Google OAuth — Your credentials' mod='zeyvro_connections'}
   </div>
   <div class="panel-body">
 
     {* ── Step 1: BYO credentials ── *}
     <div class="zv-section">
-      <h4>{l s='Paso 1: Credenciales de tu proyecto Google Cloud' mod='zeyvro_connections'}</h4>
+      <h4>{l s='Step 1: Credentials from your Google Cloud project' mod='zeyvro_connections'}</h4>
       <p class="zv-hint">
-        {l s='Crea un proyecto en console.cloud.google.com, activa "Search Console API" y "Google Analytics Data API", crea credenciales OAuth 2.0 (tipo Web) y añade la siguiente URI de callback:' mod='zeyvro_connections'}
+        {l s='Create a project at console.cloud.google.com, enable "Search Console API" and "Google Analytics Data API", create OAuth 2.0 credentials (Web type) and add the following callback URI:' mod='zeyvro_connections'}
       </p>
       <div class="zv-callback-url">
         <code id="zv-callback-url">{$zeyvro_conn_callback_url|escape:'html':'UTF-8'}</code>
@@ -35,11 +36,11 @@
           <label for="zv-client-secret">{l s='Client Secret' mod='zeyvro_connections'}</label>
           <input type="password" id="zv-client-secret" name="ZEYVRO_CONN_OAUTH_CLIENT_SECRET"
                  class="form-control" autocomplete="new-password"
-                 value="" placeholder="{l s='Deja vacío para no cambiar' mod='zeyvro_connections'}">
+                 value="" placeholder="{l s='Leave blank to keep existing' mod='zeyvro_connections'}">
         </div>
         <button type="submit" class="btn btn-primary">
           <i class="material-icons">save</i>
-          {l s='Guardar credenciales' mod='zeyvro_connections'}
+          {l s='Save credentials' mod='zeyvro_connections'}
         </button>
       </form>
     </div>
@@ -47,11 +48,11 @@
     {* ── Step 2: Connect GSC ── *}
     <div class="zv-section">
       <h4>
-        {l s='Paso 2a: Conectar Google Search Console' mod='zeyvro_connections'}
+        {l s='Step 2a: Connect Google Search Console' mod='zeyvro_connections'}
         {if $zeyvro_conn_gsc_connected}
-          <span class="zv-badge zv-badge-ok">{l s='Conectado' mod='zeyvro_connections'}</span>
+          <span class="zv-badge zv-badge-ok">{l s='Connected' mod='zeyvro_connections'}</span>
         {else}
-          <span class="zv-badge zv-badge-err">{l s='No conectado' mod='zeyvro_connections'}</span>
+          <span class="zv-badge zv-badge-err">{l s='Not connected' mod='zeyvro_connections'}</span>
         {/if}
       </h4>
 
@@ -61,7 +62,7 @@
           <form method="post" action="{$zeyvro_conn_admin_link|escape:'html':'UTF-8'}">
             <input type="hidden" name="submitZeyvroConnGscSite" value="1">
             <div class="form-group">
-              <label>{l s='Propiedad activa (GSC)' mod='zeyvro_connections'}</label>
+              <label>{l s='Active property (GSC)' mod='zeyvro_connections'}</label>
               <select name="ZEYVRO_CONN_GSC_SITE_URL" class="form-control">
                 {foreach $zeyvro_conn_gsc_sites as $site}
                   <option value="{$site|escape:'html':'UTF-8'}"
@@ -72,18 +73,18 @@
               </select>
             </div>
             <button type="submit" class="btn btn-default">
-              {l s='Guardar propiedad GSC' mod='zeyvro_connections'}
+              {l s='Save GSC property' mod='zeyvro_connections'}
             </button>
           </form>
         {else}
-          <p class="zv-hint">{l s='No se encontraron propiedades verificadas en tu cuenta.' mod='zeyvro_connections'}</p>
+          <p class="zv-hint">{l s='No verified properties found in your account.' mod='zeyvro_connections'}</p>
         {/if}
 
         <form method="post" action="{$zeyvro_conn_admin_link|escape:'html':'UTF-8'}" style="margin-top:10px">
           <input type="hidden" name="disconnectGsc" value="1">
           <button type="submit" class="btn btn-danger btn-sm">
             <i class="material-icons">link_off</i>
-            {l s='Desconectar GSC' mod='zeyvro_connections'}
+            {l s='Disconnect GSC' mod='zeyvro_connections'}
           </button>
         </form>
 
@@ -91,11 +92,11 @@
         {if $zeyvro_conn_client_id}
           <a href="{$zeyvro_conn_gsc_auth_url|escape:'html':'UTF-8'}" class="btn btn-primary">
             <i class="material-icons">open_in_new</i>
-            {l s='Conectar con Google (GSC)' mod='zeyvro_connections'}
+            {l s='Connect with Google (GSC)' mod='zeyvro_connections'}
           </a>
         {else}
           <p class="alert alert-warning">
-            {l s='Guarda primero el Client ID y Client Secret.' mod='zeyvro_connections'}
+            {l s='Save the Client ID and Client Secret first.' mod='zeyvro_connections'}
           </p>
         {/if}
       {/if}
@@ -104,11 +105,11 @@
     {* ── Step 2b: Connect GA4 ── *}
     <div class="zv-section">
       <h4>
-        {l s='Paso 2b: Conectar Google Analytics GA4' mod='zeyvro_connections'}
+        {l s='Step 2b: Connect Google Analytics GA4' mod='zeyvro_connections'}
         {if $zeyvro_conn_ga4_connected}
-          <span class="zv-badge zv-badge-ok">{l s='Conectado' mod='zeyvro_connections'}</span>
+          <span class="zv-badge zv-badge-ok">{l s='Connected' mod='zeyvro_connections'}</span>
         {else}
-          <span class="zv-badge zv-badge-err">{l s='No conectado' mod='zeyvro_connections'}</span>
+          <span class="zv-badge zv-badge-err">{l s='Not connected' mod='zeyvro_connections'}</span>
         {/if}
       </h4>
 
@@ -117,7 +118,7 @@
           <form method="post" action="{$zeyvro_conn_admin_link|escape:'html':'UTF-8'}">
             <input type="hidden" name="submitZeyvroConnGa4Property" value="1">
             <div class="form-group">
-              <label>{l s='Propiedad activa (GA4)' mod='zeyvro_connections'}</label>
+              <label>{l s='Active property (GA4)' mod='zeyvro_connections'}</label>
               <select name="ZEYVRO_CONN_GA4_PROPERTY_ID" class="form-control">
                 {foreach $zeyvro_conn_ga4_props as $prop}
                   <option value="{$prop.id|escape:'html':'UTF-8'}"
@@ -128,18 +129,18 @@
               </select>
             </div>
             <button type="submit" class="btn btn-default">
-              {l s='Guardar propiedad GA4' mod='zeyvro_connections'}
+              {l s='Save GA4 property' mod='zeyvro_connections'}
             </button>
           </form>
         {else}
-          <p class="zv-hint">{l s='No se encontraron propiedades GA4 en tu cuenta.' mod='zeyvro_connections'}</p>
+          <p class="zv-hint">{l s='No GA4 properties found in your account.' mod='zeyvro_connections'}</p>
         {/if}
 
         <form method="post" action="{$zeyvro_conn_admin_link|escape:'html':'UTF-8'}" style="margin-top:10px">
           <input type="hidden" name="disconnectGa4" value="1">
           <button type="submit" class="btn btn-danger btn-sm">
             <i class="material-icons">link_off</i>
-            {l s='Desconectar GA4' mod='zeyvro_connections'}
+            {l s='Disconnect GA4' mod='zeyvro_connections'}
           </button>
         </form>
 
@@ -147,11 +148,11 @@
         {if $zeyvro_conn_client_id}
           <a href="{$zeyvro_conn_ga4_auth_url|escape:'html':'UTF-8'}" class="btn btn-primary">
             <i class="material-icons">open_in_new</i>
-            {l s='Conectar con Google (GA4)' mod='zeyvro_connections'}
+            {l s='Connect with Google (GA4)' mod='zeyvro_connections'}
           </a>
         {else}
           <p class="alert alert-warning">
-            {l s='Guarda primero el Client ID y Client Secret.' mod='zeyvro_connections'}
+            {l s='Save the Client ID and Client Secret first.' mod='zeyvro_connections'}
           </p>
         {/if}
       {/if}
@@ -164,7 +165,7 @@
 function zvCopyCallback() {
   var url = document.getElementById('zv-callback-url').innerText;
   navigator.clipboard.writeText(url).then(function() {
-    alert('{l s="URL copiada al portapapeles" mod="zeyvro_connections" js=1}');
+    alert('{l s="URL copied to clipboard" mod="zeyvro_connections" js=1}');
   });
 }
 </script>

@@ -35,11 +35,13 @@ class ZeyvroOAuth
 
     private $clientId;
     private $clientSecret;
+    private $context;
 
-    public function __construct()
+    public function __construct(?Context $context = null)
     {
         $this->clientId     = (string) Configuration::get('ZEYVRO_CONN_OAUTH_CLIENT_ID');
         $this->clientSecret = (string) Configuration::get('ZEYVRO_CONN_OAUTH_CLIENT_SECRET');
+        $this->context      = $context;
     }
 
     /* =========================================================================
@@ -192,7 +194,7 @@ class ZeyvroOAuth
         if ($override) {
             return rtrim($override, '/');
         }
-        $shopUrl = rtrim(Context::getContext()->shop->getBaseURL(true), '/');
+        $shopUrl = $this->context ? rtrim($this->context->shop->getBaseURL(true), '/') : '';
         return $shopUrl . '/module/zeyvro_connections/oauth';
     }
 
@@ -238,15 +240,17 @@ class ZeyvroOAuth
     {
         $random = bin2hex(random_bytes(16));
         $state  = $service . ':' . $random;
-        Context::getContext()->cookie->__set('zeyvro_conn_oauth_state', $state);
-        Context::getContext()->cookie->write();
+        if ($this->context) {
+            $this->context->cookie->__set('zeyvro_conn_oauth_state', $state);
+            $this->context->cookie->write();
+        }
         return base64_encode($state);
     }
 
     private function validateState(string $stateParam)
     {
         $decoded    = (string) base64_decode($stateParam);
-        $savedState = (string) Context::getContext()->cookie->zeyvro_conn_oauth_state;
+        $savedState = $this->context ? (string) $this->context->cookie->zeyvro_conn_oauth_state : '';
 
         if ($decoded !== $savedState) {
             if (!preg_match('/^(gsc|ga4):[a-f0-9]{32}$/', $decoded)) {

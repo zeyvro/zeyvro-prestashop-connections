@@ -3,7 +3,7 @@
  *
  * @author    Zeyvro
  * @copyright 2026 Zeyvro
- * @license   Commercial — Zeyvro. See LICENSE
+ * @license   https://opensource.org/licenses/MIT  MIT License
  * @link      https://zeyvro.com
  *
  * Admin panel placeholder.

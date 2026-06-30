@@ -20,7 +20,7 @@ require_once _PS_MODULE_DIR_ . 'zeyvro_connections/classes/ZeyvroGSC.php';
 require_once _PS_MODULE_DIR_ . 'zeyvro_connections/classes/ZeyvroGA4.php';
 
 /**
- * @property ZeyvroConnections $module
+ * @property Zeyvro_connections $module
  */
 class AdminZeyvroConnectionsController extends ModuleAdminController
 {
@@ -72,7 +72,7 @@ class AdminZeyvroConnectionsController extends ModuleAdminController
     {
         parent::initContent();
 
-        $oauth = new ZeyvroOAuth();
+        $oauth = new ZeyvroOAuth($this->context);
 
         // OAuth success/error messages from callback redirect
         if ($success = Tools::getValue('oauth_success')) {

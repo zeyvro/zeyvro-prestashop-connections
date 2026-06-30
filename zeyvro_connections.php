@@ -14,10 +14,11 @@ require_once dirname(__FILE__) . '/classes/ZeyvroModuleTrait.php';
 require_once dirname(__FILE__) . '/classes/ZeyvroOAuth.php';
 require_once dirname(__FILE__) . '/classes/ZeyvroGSC.php';
 require_once dirname(__FILE__) . '/classes/ZeyvroGA4.php';
+require_once dirname(__FILE__) . '/classes/ZeyvroConnections.php';
 
-class ZeyvroConnections extends Module
+class Zeyvro_connections extends Module
 {
-    use ZeyvroModuleTrait;
+    use ZeyvroConnectionsTrait;
 
     public const ZV_TAB_CLASS    = 'AdminZeyvroConnections';
     public const ZV_TAB_NAME     = 'Connections';
@@ -95,8 +96,10 @@ class ZeyvroConnections extends Module
 
     private function installConfig(): bool
     {
-        $adminDir = str_replace(_PS_ROOT_DIR_ . DIRECTORY_SEPARATOR, '', _PS_ADMIN_DIR_);
-        Configuration::updateValue('ZEYVRO_CONN_ADMIN_DIR', $adminDir);
+        if (defined('_PS_ADMIN_DIR_')) {
+            $adminDir = str_replace(_PS_ROOT_DIR_ . DIRECTORY_SEPARATOR, '', _PS_ADMIN_DIR_);
+            Configuration::updateValue('ZEYVRO_CONN_ADMIN_DIR', $adminDir);
+        }
         return true;
     }
 

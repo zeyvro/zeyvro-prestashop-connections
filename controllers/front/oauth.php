@@ -62,7 +62,7 @@ class Zeyvro_connectionsOauthModuleFrontController extends ModuleFrontController
             return;
         }
 
-        $oauth  = new ZeyvroOAuth();
+        $oauth  = new ZeyvroOAuth($this->context);
         $result = $oauth->handleCallback();
 
         if ($result['success']) {

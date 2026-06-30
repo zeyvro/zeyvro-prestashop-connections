@@ -1,3 +1,7 @@
+/**
+ * @license   https://opensource.org/licenses/MIT  MIT License
+ * @copyright 2026 Zeyvro
+ */
 /* zeyvro_connections — admin JS */
 /* global zvConnAdminUrl, zvConnToken */
 
