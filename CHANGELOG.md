@@ -5,6 +5,20 @@ Format: [Keep a Changelog](https://keepachangelog.com/en/1.0.0/) · [Semantic Ve
 
 ---
 
+## [1.1.0] — 2026-07-01
+
+### Changed
+
+- Promo ads panel now loads dynamically from `https://zeyvro.com/promo/modules.json`
+  with a 12h global cache in `Configuration` (keys `ZEYVRO_PROMO_FEED_CACHE` / `_TS`).
+  Falls back to a generic brand banner (no prices) when the feed is unavailable.
+- Current module auto-excluded from promo cards (field `module` in feed).
+- New build flag `PROMO_REMOTE_ENABLED = true` (set to `false` in Addons/-nolic builds
+  to disable all remote calls from the ads panel).
+- Hardcoded card prices removed; prices now live exclusively in the remote feed.
+
+---
+
 ## [1.0.0] — 2026-06-30
 
 ### Added

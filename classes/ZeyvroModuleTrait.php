@@ -20,6 +20,10 @@
  *   ZV_SCHEMA_KEY  — config key del flag de auto-reparación
  *                    (ej. 'ZEYVROTURNSTILE_TABV')
  *
+ * Constante OPCIONAL (fallback al valor por defecto si no se declara):
+ *   PROMO_REMOTE_ENABLED — true (def.) habilita el fetch del feed remoto de promos;
+ *                          false en builds para Addons/-nolic (CERO llamadas de red).
+ *
  * @author    Zeyvro
  * @copyright 2026 Zeyvro
  * @license   https://opensource.org/licenses/MIT  MIT License
@@ -293,88 +297,224 @@ trait ZeyvroConnectionsTrait
     }
 
     /* =========================================================================
-     * PUBLICIDAD §5 — estático, sin llamadas remotas, assets locales
+     * PUBLICIDAD §5 — dinámico con feed remoto, caché global y fallback genérico
      * ======================================================================= */
 
     /**
      * Renderiza el bloque de publicidad Zeyvro.
-     * free  → branding + escaparate de módulos de pago (cards + UTM)
-     * paid  → solo branding
-     * CERO llamadas remotas — todo inline/local.
+     *
+     * Si PROMO_REMOTE_ENABLED === false (build Addons/-nolic): banner genérico sin
+     * precios ni llamadas de red.
+     * Si true (por defecto): intenta el feed remoto (caché 12h en Configuration global);
+     * fallback al banner genérico si el fetch falla o el JSON no es válido.
+     *
+     * El módulo actual se auto-excluye de las cartas (campo `module` del feed).
      */
     public function renderZeyvroAds(): string
     {
-        $variant = defined('static::ZV_ADS_VARIANT') ? static::ZV_ADS_VARIANT : 'free';
-        $mod     = isset($this->name) ? $this->name : 'zeyvro_module';
+        $promoEnabled = defined(static::class . '::PROMO_REMOTE_ENABLED')
+            ? (bool) static::PROMO_REMOTE_ENABLED
+            : true;
 
-        $branding = '<div class="panel zeyvro-ads-panel" style="'
+        if (!$promoEnabled) {
+            return $this->zvRenderGenericBanner();
+        }
+
+        $cards = $this->zvLoadPromoCards();
+
+        return $cards !== null
+            ? $this->zvBuildAdsHtml($cards)
+            : $this->zvRenderGenericBanner();
+    }
+
+    /**
+     * Carga cartas del feed remoto con caché global de 12h en Configuration.
+     * Retorna array de cartas válidas o null para activar el banner genérico.
+     */
+    private function zvLoadPromoCards(): ?array
+    {
+        $currentMod = isset($this->name) ? (string) $this->name : '';
+        $ttl        = 12 * 3600;
+        $now        = time();
+
+        $cacheTs   = (int) Configuration::get('ZEYVRO_PROMO_FEED_TS');
+        $cacheJson = (string) Configuration::get('ZEYVRO_PROMO_FEED_CACHE');
+
+        $data = null;
+
+        // 1. Cache fresca (< 12h)?
+        if ($cacheTs > 0 && ($now - $cacheTs) < $ttl && $cacheJson !== '') {
+            $decoded = json_decode($cacheJson, true);
+            if (is_array($decoded)) {
+                $data = $decoded;
+            }
+        }
+
+        // 2. Cache caducada o inexistente -> intentar fetch
+        if ($data === null) {
+            $fetched = $this->zvFetchPromoFeed();
+            if ($fetched !== null) {
+                $data = $fetched;
+                Configuration::updateValue('ZEYVRO_PROMO_FEED_CACHE', json_encode($data));
+                Configuration::updateValue('ZEYVRO_PROMO_FEED_TS', (string) $now);
+            } elseif ($cacheJson !== '') {
+                // Fetch fallido -> usar cache vieja antes que banner generico
+                $decoded = json_decode($cacheJson, true);
+                if (is_array($decoded)) {
+                    $data = $decoded;
+                }
+            }
+        }
+
+        if (!is_array($data) || !isset($data['cards']) || !is_array($data['cards'])) {
+            return null;
+        }
+
+        // Validar y filtrar cartas
+        $cards = [];
+        foreach ($data['cards'] as $card) {
+            if (!is_array($card)) {
+                continue;
+            }
+            // Auto-excluir modulo actual
+            if (isset($card['module'])
+                && $card['module'] !== null
+                && (string) $card['module'] === $currentMod
+            ) {
+                continue;
+            }
+            // Campos obligatorios
+            if (!isset($card['name'], $card['desc'], $card['url'])) {
+                continue;
+            }
+            // Whitelist URL: debe empezar por https://
+            $url = (string) $card['url'];
+            if (strpos($url, 'https://') !== 0) {
+                continue;
+            }
+            // Longitudes maximas
+            $cards[] = [
+                'name'  => mb_substr((string) $card['name'],  0, 60),
+                'desc'  => mb_substr((string) $card['desc'],  0, 180),
+                'price' => isset($card['price']) ? mb_substr((string) $card['price'], 0, 20) : '',
+                'url'   => mb_substr($url, 0, 300),
+            ];
+            if (count($cards) >= 6) {
+                break;
+            }
+        }
+
+        return empty($cards) ? null : $cards;
+    }
+
+    /**
+     * Fetch cURL del feed remoto. CONNECTTIMEOUT 3s / TIMEOUT 4s / SSL_VERIFYPEER true.
+     * Devuelve el array JSON decodificado o null si falla.
+     */
+    private function zvFetchPromoFeed(): ?array
+    {
+        if (!function_exists('curl_init')) {
+            return null;
+        }
+        $ch = curl_init('https://zeyvro.com/promo/modules.json');
+        curl_setopt_array($ch, [
+            CURLOPT_RETURNTRANSFER => true,
+            CURLOPT_CONNECTTIMEOUT => 3,
+            CURLOPT_TIMEOUT        => 4,
+            CURLOPT_SSL_VERIFYPEER => true,
+            CURLOPT_FOLLOWLOCATION => false,
+            CURLOPT_MAXREDIRS      => 0,
+        ]);
+        $body = curl_exec($ch);
+        $http = (int) curl_getinfo($ch, CURLINFO_HTTP_CODE);
+        curl_close($ch);
+
+        if ($body === false || $http !== 200) {
+            return null;
+        }
+        $data = json_decode((string) $body, true);
+
+        return (is_array($data) && json_last_error() === JSON_ERROR_NONE) ? $data : null;
+    }
+
+    /**
+     * Banner generico: sin precios, sin cartas, CERO red.
+     * Mostrado cuando PROMO_REMOTE_ENABLED=false o el feed no esta disponible.
+     */
+    private function zvRenderGenericBanner(): string
+    {
+        $mod = isset($this->name) ? (string) $this->name : 'zeyvro_module';
+        $utm = 'utm_source=module&amp;utm_medium=bo&amp;utm_campaign='
+            . htmlspecialchars($mod, ENT_QUOTES);
+
+        return '<div class="panel zeyvro-ads-panel" style="'
             . 'border-top:2px solid #6C63FF;margin-top:24px;padding:16px;'
             . 'background:#fafaff;border-radius:0 0 4px 4px;font-family:sans-serif;">'
             . '<div style="display:flex;align-items:center;gap:10px;margin-bottom:8px;">'
             . '<strong style="font-size:18px;color:#6C63FF;">Zeyvro</strong>'
-            . '<span style="color:#666;font-size:12px;">· Módulos premium para PrestaShop 8</span>'
+            . '<span style="color:#666;font-size:12px;">'
+            . '&middot; M&oacute;dulos premium para PrestaShop 8</span>'
+            . '</div>'
+            . '<p style="color:#555;font-size:13px;margin:0 0 10px;">'
+            . 'M&oacute;dulos premium para PS8 que no caducan ni te atan'
+            . ' &mdash; c&oacute;digo limpio, pago &uacute;nico.'
+            . '</p>'
+            . '<a href="https://zeyvro.com/modulos?' . $utm . '" '
+            . 'target="_blank" rel="noopener noreferrer" '
+            . 'style="display:inline-block;background:#6C63FF;color:#fff;padding:6px 14px;'
+            . 'border-radius:4px;font-size:13px;text-decoration:none;">'
+            . 'Desc&uacute;brelos &rarr;</a>'
+            . '</div>';
+    }
+
+    /**
+     * Monta el HTML del panel de anuncios con las cartas dinamicas del feed.
+     */
+    private function zvBuildAdsHtml(array $cards): string
+    {
+        $mod = isset($this->name) ? (string) $this->name : 'zeyvro_module';
+        $utm = 'utm_source=module&utm_medium=bo&utm_campaign=' . rawurlencode($mod);
+
+        $html = '<div class="panel zeyvro-ads-panel" style="'
+            . 'border-top:2px solid #6C63FF;margin-top:24px;padding:16px;'
+            . 'background:#fafaff;border-radius:0 0 4px 4px;font-family:sans-serif;">'
+            . '<div style="display:flex;align-items:center;gap:10px;margin-bottom:8px;">'
+            . '<strong style="font-size:18px;color:#6C63FF;">Zeyvro</strong>'
+            . '<span style="color:#666;font-size:12px;">'
+            . '&middot; M&oacute;dulos premium para PrestaShop 8</span>'
             . '</div>'
             . '<p style="color:#555;font-size:13px;margin:0 0 6px;">'
-            . 'Código limpio · Sin suscripciones · Soporte real.'
+            . 'C&oacute;digo limpio &middot; Sin suscripciones &middot; Soporte real.'
             . '</p>'
-            . '<a href="https://zeyvro.com?utm_source=module&amp;utm_medium=bo&amp;utm_campaign='
-            . htmlspecialchars($mod, ENT_QUOTES)
-            . '" target="_blank" rel="noopener noreferrer" '
-            . 'style="color:#6C63FF;font-size:13px;text-decoration:none;">zeyvro.com →</a>';
+            . '<a href="' . htmlspecialchars('https://zeyvro.com?' . $utm, ENT_QUOTES) . '" '
+            . 'target="_blank" rel="noopener noreferrer" '
+            . 'style="color:#6C63FF;font-size:13px;text-decoration:none;">zeyvro.com &rarr;</a>'
+            . '<div style="display:flex;flex-wrap:wrap;gap:10px;margin-top:14px;">';
 
-        if ($variant === 'paid') {
-            return $branding . '</div>';
-        }
-
-        // Free: escaparate de módulos de pago
-        $cards = [
-            [
-                'name'  => 'SEO Redirect 301',
-                'desc'  => 'Redirecciones manuales y auto-detect al cambiar slugs. Nunca pierdas posicionamiento.',
-                'price' => '29 €',
-                'slug'  => 'seo-redirect-301',
-            ],
-            [
-                'name'  => 'Smart Search Pro',
-                'desc'  => 'Búsqueda instantánea mientras escribes. Sin dependencias externas.',
-                'price' => '39 €',
-                'slug'  => 'smart-search-pro',
-            ],
-            [
-                'name'  => 'FAQ Accordion',
-                'desc'  => 'FAQs con datos estructurados JSON-LD listos para Google.',
-                'price' => '19 €',
-                'slug'  => 'faq-accordion',
-            ],
-            [
-                'name'  => '¿Módulo a medida?',
-                'desc'  => 'Desarrollamos lo que necesitas. Presupuesto sin compromiso.',
-                'price' => 'Consultar',
-                'slug'  => 'contacto',
-            ],
-        ];
-
-        $grid = '<div style="display:flex;flex-wrap:wrap;gap:10px;margin-top:14px;">';
         foreach ($cards as $card) {
-            $url = 'https://zeyvro.com/' . htmlspecialchars($card['slug'], ENT_QUOTES)
-                . '?utm_source=module&utm_medium=bo&utm_campaign=' . htmlspecialchars($mod, ENT_QUOTES);
-            $grid .= '<div style="border:1px solid #ddd;border-radius:5px;padding:12px;'
+            $sep     = strpos($card['url'], '?') !== false ? '&' : '?';
+            $cardUrl = htmlspecialchars($card['url'] . $sep . $utm, ENT_QUOTES);
+            $price   = $card['price'];
+
+            $html .= '<div style="border:1px solid #ddd;border-radius:5px;padding:12px;'
                 . 'min-width:160px;flex:1;max-width:200px;background:#fff;">'
                 . '<div style="font-weight:600;font-size:12px;color:#0F0F14;margin-bottom:4px;">'
                 . htmlspecialchars($card['name'], ENT_QUOTES) . '</div>'
                 . '<div style="font-size:11px;color:#666;margin-bottom:8px;line-height:1.4;">'
                 . htmlspecialchars($card['desc'], ENT_QUOTES) . '</div>'
                 . '<div style="display:flex;justify-content:space-between;align-items:center;">'
-                . '<span style="font-weight:700;color:#6C63FF;font-size:12px;">'
-                . htmlspecialchars($card['price'], ENT_QUOTES) . '</span>'
-                . '<a href="' . $url . '" target="_blank" rel="noopener noreferrer" '
+                . ($price !== ''
+                    ? '<span style="font-weight:700;color:#6C63FF;font-size:12px;">'
+                      . htmlspecialchars($price, ENT_QUOTES) . '</span>'
+                    : '<span></span>')
+                . '<a href="' . $cardUrl . '" target="_blank" rel="noopener noreferrer" '
                 . 'style="background:#6C63FF;color:#fff;padding:3px 8px;border-radius:3px;'
-                . 'font-size:11px;text-decoration:none;">Ver →</a>'
+                . 'font-size:11px;text-decoration:none;">Ver &rarr;</a>'
                 . '</div></div>';
         }
-        $grid .= '</div>';
 
-        return $branding . $grid . '</div>';
+        return $html . '</div></div>';
     }
+
 }
 endif; // ZeyvroConnectionsTrait guard

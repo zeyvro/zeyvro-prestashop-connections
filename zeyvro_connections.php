@@ -27,12 +27,13 @@ class Zeyvro_connections extends Module
     public const ZV_LICENSE_TYPE = 'free';
     public const ZV_SCHEMA_TABV  = 'A';
     public const ZV_SCHEMA_KEY   = 'ZEYVRO_CONN_TABV';
+    public const PROMO_REMOTE_ENABLED = true;
 
     public function __construct()
     {
         $this->name          = 'zeyvro_connections';
         $this->tab           = 'analytics_stats';
-        $this->version       = '1.0.0';
+        $this->version       = '1.1.0';
         $this->author        = 'Zeyvro';
         $this->need_instance = 0;
         $this->bootstrap     = true;
