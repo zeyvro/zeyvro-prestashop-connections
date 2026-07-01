@@ -10,6 +10,7 @@
  *
  * Origen: modulos-prestashop/_shared/ZeyvroModuleTrait.php
  *
+ *
  * Constantes que el módulo DEBE declarar (como `const` de clase):
  *   ZV_TAB_CLASS   — class_name del tab hijo  (ej. 'AdminZeyvroTurnstile')
  *   ZV_TAB_NAME    — nombre visible en el menú (ej. 'Anti SPAM')
@@ -68,7 +69,7 @@ trait ZeyvroConnectionsTrait
             return true;
         } catch (\Exception $e) {
             PrestaShopLogger::addLog(
-                '[ZeyvroConnectionsTrait] ensureTabs error: ' . $e->getMessage(),
+                '[ZeyvroModuleTrait] ensureTabs error: ' . $e->getMessage(),
                 3, null, $this->name, 0, true
             );
             return false;
@@ -297,6 +298,57 @@ trait ZeyvroConnectionsTrait
     }
 
     /* =========================================================================
+     * i18n HELPERS
+     * ======================================================================= */
+
+    /**
+     * Devuelve el ISO (lowercase) del idioma activo del empleado del BO.
+     * Fallback: context->language, luego 'es'.
+     */
+    private function zvGetEmployeeIso(): string
+    {
+        try {
+            if (isset($this->context->employee->id_lang)) {
+                $iso = Language::getIsoById((int) $this->context->employee->id_lang);
+                if ($iso) {
+                    return strtolower((string) $iso);
+                }
+            }
+            if (isset($this->context->language->iso_code)) {
+                return strtolower((string) $this->context->language->iso_code);
+            }
+        } catch (\Throwable $t) {
+            // best-effort
+        }
+        return 'es';
+    }
+
+    /**
+     * Resuelve un campo del feed que puede ser string o mapa {iso => string}.
+     * Prioridad: $iso → 'en' → 'es' → primer valor.
+     * Retrocompatible con feeds que envian strings directos.
+     *
+     * @param string|array $field
+     */
+    private function zvLocalize($field, string $iso): string
+    {
+        if (is_array($field)) {
+            if (isset($field[$iso])) {
+                return (string) $field[$iso];
+            }
+            if (isset($field['en'])) {
+                return (string) $field['en'];
+            }
+            if (isset($field['es'])) {
+                return (string) $field['es'];
+            }
+            $first = reset($field);
+            return is_string($first) ? $first : '';
+        }
+        return (string) $field;
+    }
+
+    /* =========================================================================
      * PUBLICIDAD §5 — dinámico con feed remoto, caché global y fallback genérico
      * ======================================================================= */
 
@@ -316,22 +368,24 @@ trait ZeyvroConnectionsTrait
             ? (bool) static::PROMO_REMOTE_ENABLED
             : true;
 
+        $iso = $this->zvGetEmployeeIso();
+
         if (!$promoEnabled) {
-            return $this->zvRenderGenericBanner();
+            return $this->zvRenderGenericBanner($iso);
         }
 
-        $cards = $this->zvLoadPromoCards();
+        $cards = $this->zvLoadPromoCards($iso);
 
         return $cards !== null
-            ? $this->zvBuildAdsHtml($cards)
-            : $this->zvRenderGenericBanner();
+            ? $this->zvBuildAdsHtml($cards, $iso)
+            : $this->zvRenderGenericBanner($iso);
     }
 
     /**
      * Carga cartas del feed remoto con caché global de 12h en Configuration.
-     * Retorna array de cartas válidas o null para activar el banner genérico.
+     * Retorna array de cartas localizadas al $iso o null para activar el banner genérico.
      */
-    private function zvLoadPromoCards(): ?array
+    private function zvLoadPromoCards(string $iso): ?array
     {
         $currentMod = isset($this->name) ? (string) $this->name : '';
         $ttl        = 12 * 3600;
@@ -370,7 +424,7 @@ trait ZeyvroConnectionsTrait
             return null;
         }
 
-        // Validar y filtrar cartas
+        // Validar y filtrar cartas; cada campo localizado al idioma del empleado
         $cards = [];
         foreach ($data['cards'] as $card) {
             if (!is_array($card)) {
@@ -387,16 +441,19 @@ trait ZeyvroConnectionsTrait
             if (!isset($card['name'], $card['desc'], $card['url'])) {
                 continue;
             }
+            // Resolver url (puede ser {es,en} o string directo)
+            $url = $this->zvLocalize($card['url'], $iso);
             // Whitelist URL: debe empezar por https://
-            $url = (string) $card['url'];
             if (strpos($url, 'https://') !== 0) {
                 continue;
             }
-            // Longitudes maximas
+            // Longitudes maximas; cada campo localizado
             $cards[] = [
-                'name'  => mb_substr((string) $card['name'],  0, 60),
-                'desc'  => mb_substr((string) $card['desc'],  0, 180),
-                'price' => isset($card['price']) ? mb_substr((string) $card['price'], 0, 20) : '',
+                'name'  => mb_substr($this->zvLocalize($card['name'], $iso), 0, 60),
+                'desc'  => mb_substr($this->zvLocalize($card['desc'], $iso), 0, 180),
+                'price' => isset($card['price'])
+                    ? mb_substr($this->zvLocalize($card['price'], $iso), 0, 20)
+                    : '',
                 'url'   => mb_substr($url, 0, 300),
             ];
             if (count($cards) >= 6) {
@@ -438,14 +495,24 @@ trait ZeyvroConnectionsTrait
     }
 
     /**
-     * Banner generico: sin precios, sin cartas, CERO red.
+     * Banner genérico: sin precios, sin cartas, CERO red.
+     * Textos traducidos via $this->l() al idioma del empleado del BO.
      * Mostrado cuando PROMO_REMOTE_ENABLED=false o el feed no esta disponible.
      */
-    private function zvRenderGenericBanner(): string
+    private function zvRenderGenericBanner(string $iso): string
     {
         $mod = isset($this->name) ? (string) $this->name : 'zeyvro_module';
         $utm = 'utm_source=module&amp;utm_medium=bo&amp;utm_campaign='
             . htmlspecialchars($mod, ENT_QUOTES);
+
+        $baseUrl  = ($iso === 'en')
+            ? 'https://zeyvro.com/en/modules/'
+            : 'https://zeyvro.com/modulos/';
+
+        $tagline  = $this->l(
+            'Premium PrestaShop 8 modules — no subscriptions, no lock-in. Clean code, one-time payment.'
+        );
+        $btnLabel = $this->l('Discover them →');
 
         return '<div class="panel zeyvro-ads-panel" style="'
             . 'border-top:2px solid #6C63FF;margin-top:24px;padding:16px;'
@@ -453,27 +520,29 @@ trait ZeyvroConnectionsTrait
             . '<div style="display:flex;align-items:center;gap:10px;margin-bottom:8px;">'
             . '<strong style="font-size:18px;color:#6C63FF;">Zeyvro</strong>'
             . '<span style="color:#666;font-size:12px;">'
-            . '&middot; M&oacute;dulos premium para PrestaShop 8</span>'
+            . '&middot; Premium PS8 modules</span>'
             . '</div>'
             . '<p style="color:#555;font-size:13px;margin:0 0 10px;">'
-            . 'M&oacute;dulos premium para PS8 que no caducan ni te atan'
-            . ' &mdash; c&oacute;digo limpio, pago &uacute;nico.'
+            . htmlspecialchars($tagline, ENT_QUOTES)
             . '</p>'
-            . '<a href="https://zeyvro.com/modulos?' . $utm . '" '
+            . '<a href="' . $baseUrl . '?' . $utm . '" '
             . 'target="_blank" rel="noopener noreferrer" '
             . 'style="display:inline-block;background:#6C63FF;color:#fff;padding:6px 14px;'
             . 'border-radius:4px;font-size:13px;text-decoration:none;">'
-            . 'Desc&uacute;brelos &rarr;</a>'
+            . htmlspecialchars($btnLabel, ENT_QUOTES) . '</a>'
             . '</div>';
     }
 
     /**
-     * Monta el HTML del panel de anuncios con las cartas dinamicas del feed.
+     * Monta el HTML del panel de anuncios con las cartas dinámicas del feed.
+     * Las cartas ya están localizadas al $iso por zvLoadPromoCards().
      */
-    private function zvBuildAdsHtml(array $cards): string
+    private function zvBuildAdsHtml(array $cards, string $iso): string
     {
         $mod = isset($this->name) ? (string) $this->name : 'zeyvro_module';
         $utm = 'utm_source=module&utm_medium=bo&utm_campaign=' . rawurlencode($mod);
+
+        $viewLabel = ($iso === 'en') ? 'View →' : 'Ver →';
 
         $html = '<div class="panel zeyvro-ads-panel" style="'
             . 'border-top:2px solid #6C63FF;margin-top:24px;padding:16px;'
@@ -481,10 +550,10 @@ trait ZeyvroConnectionsTrait
             . '<div style="display:flex;align-items:center;gap:10px;margin-bottom:8px;">'
             . '<strong style="font-size:18px;color:#6C63FF;">Zeyvro</strong>'
             . '<span style="color:#666;font-size:12px;">'
-            . '&middot; M&oacute;dulos premium para PrestaShop 8</span>'
+            . '&middot; Premium PS8 modules</span>'
             . '</div>'
             . '<p style="color:#555;font-size:13px;margin:0 0 6px;">'
-            . 'C&oacute;digo limpio &middot; Sin suscripciones &middot; Soporte real.'
+            . 'Clean code &middot; No subscriptions &middot; Real support.'
             . '</p>'
             . '<a href="' . htmlspecialchars('https://zeyvro.com?' . $utm, ENT_QUOTES) . '" '
             . 'target="_blank" rel="noopener noreferrer" '
@@ -509,7 +578,8 @@ trait ZeyvroConnectionsTrait
                     : '<span></span>')
                 . '<a href="' . $cardUrl . '" target="_blank" rel="noopener noreferrer" '
                 . 'style="background:#6C63FF;color:#fff;padding:3px 8px;border-radius:3px;'
-                . 'font-size:11px;text-decoration:none;">Ver &rarr;</a>'
+                . 'font-size:11px;text-decoration:none;">'
+                . htmlspecialchars($viewLabel, ENT_QUOTES) . '</a>'
                 . '</div></div>';
         }
 
@@ -517,4 +587,4 @@ trait ZeyvroConnectionsTrait
     }
 
 }
-endif; // ZeyvroConnectionsTrait guard
+endif; // trait_exists guard

@@ -67,3 +67,5 @@ $_MODULE['<{zeyvro_connections}adminzeyvroconnectionscontroller>6a985a956c915341
 $_MODULE['<{zeyvro_connections}adminzeyvroconnectionscontroller>1be12f64466215f3ffb2a7879ec57ee8'] = 'AI keys saved.';
 $_MODULE['<{zeyvro_connections}adminzeyvroconnectionscontroller>783413d18ddb5cb2492179bf2acfd7cf'] = 'API key is valid:';
 $_MODULE['<{zeyvro_connections}adminzeyvroconnectionscontroller>15776ba9e9a11ad287a8d3baf5833a6f'] = 'API key invalid:';
+$_MODULE['<{zeyvro_connections}zeyvro_connections>212648795ee66b21e544548fc3e0c896'] = 'Premium PrestaShop 8 modules — no subscriptions, no lock-in. Clean code, one-time payment.';
+$_MODULE['<{zeyvro_connections}zeyvro_connections>e1a028559f9f53b63f6b88387a29d91d'] = 'Discover them →';

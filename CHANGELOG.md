@@ -16,6 +16,11 @@ Format: [Keep a Changelog](https://keepachangelog.com/en/1.0.0/) · [Semantic Ve
 - New build flag `PROMO_REMOTE_ENABLED = true` (set to `false` in Addons/-nolic builds
   to disable all remote calls from the ads panel).
 - Hardcoded card prices removed; prices now live exclusively in the remote feed.
+- **i18n**: promo banner and cards are now bilingual (ES/EN) based on the BO employee's
+  language. Generic banner text uses `$this->l()` with ES + EN catalogs. Feed card fields
+  (`name`, `desc`, `price`, `url`) support `{es, en}` maps via new `zvLocalize()` helper.
+  New `zvGetEmployeeIso()` reads `context->employee->id_lang`, fallback to `context->language`,
+  fallback `'es'`.
 
 ---
 
