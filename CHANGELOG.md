@@ -5,6 +5,21 @@ Format: [Keep a Changelog](https://keepachangelog.com/en/1.0.0/) · [Semantic Ve
 
 ---
 
+## [1.1.4] — 2026-07-02
+
+### Fixed
+
+- Corrected translation key format in `es.php` / `en.php` to match the PrestaShop 8 standard
+  used by all Zeyvro modules (e.g. `zeyvro_n8nconnector`). Keys now follow the pattern
+  `<{zeyvro_connections}prestashop>SOURCE_MD5` where `SOURCE` is the template basename or
+  `zeyvro_connections` for the main PHP file. Previously the theme slot contained the source
+  name instead of `prestashop`, so PrestaShop never matched the keys and always fell back to
+  English regardless of the BO language. All 55 panel/module strings now use the correct format.
+  `adminzeyvroconnectionscontroller` and trait/ads entries are preserved in their PS8-native
+  format. `php -l` passes on both files; 0 strings without translation.
+
+---
+
 ## [1.1.3] — 2026-07-02
 
 ### Fixed
