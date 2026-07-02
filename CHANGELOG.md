@@ -5,6 +5,16 @@ Format: [Keep a Changelog](https://keepachangelog.com/en/1.0.0/) · [Semantic Ve
 
 ---
 
+## [1.1.3] — 2026-07-02
+
+### Fixed
+
+- Completed Spanish translations: added the 6 strings that were left in English in v1.1.2
+  (`Checking…`, `Key is valid`, `Unknown error`, `Network error`, `URL copied to clipboard`,
+  and the module description). `es.php` now covers all 55 translatable strings with 0 fallbacks.
+
+---
+
 ## [1.1.2] — 2026-07-02
 
 ### Fixed

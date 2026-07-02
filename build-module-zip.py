@@ -5,7 +5,7 @@ Sigue REGLAS-DURAS §12-bis: date_time mtime real, normaliza CRLF->LF, SHA256 du
 import os, zipfile, pathlib, shutil, hashlib, sys, time
 
 REPO_ROOT = pathlib.Path(__file__).resolve().parent
-VERSION   = "1.1.2"
+VERSION   = "1.1.3"
 OUT_DIR   = REPO_ROOT / "_dist"
 PROD_DIR  = pathlib.Path(r"C:\Dev\zeyvro\_dist\produccion\free\zeyvro_connections")
 OUT_ZIP   = OUT_DIR / f"zeyvro_connections-{VERSION}.zip"
