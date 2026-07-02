@@ -5,6 +5,18 @@ Format: [Keep a Changelog](https://keepachangelog.com/en/1.0.0/) · [Semantic Ve
 
 ---
 
+## [1.1.2] — 2026-07-02
+
+### Fixed
+
+- Regenerated `es.php` and `en.php` with correct md5 keys computed from the actual template
+  strings. Previously some keys were stale (md5 mismatch) so the BO in Spanish fell back to
+  English for all panel strings. Updated Spanish translations to match the canonical dictionary.
+  Added missing JS strings (`Checking…`, `Key is valid`, `Unknown error`, `Network error`,
+  `URL copied to clipboard`).
+
+---
+
 ## [1.1.1] — 2026-07-02
 
 ### Fixed
