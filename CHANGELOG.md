@@ -5,6 +5,16 @@ Format: [Keep a Changelog](https://keepachangelog.com/en/1.0.0/) · [Semantic Ve
 
 ---
 
+## [1.1.1] — 2026-07-02
+
+### Fixed
+
+- Dashboard card "Your Google numbers" now renders **only on the AdminDashboard** page.
+  Added `instanceof AdminDashboardController` guard as the first check in `hookDisplayDashboardTop()`;
+  previously the card was shown on every BO page (Modules, Performance, etc.).
+
+---
+
 ## [1.1.0] — 2026-07-01
 
 ### Changed
