@@ -5,6 +5,35 @@ Format: [Keep a Changelog](https://keepachangelog.com/en/1.0.0/) · [Semantic Ve
 
 ---
 
+## [1.1.1] — 2026-07-02
+
+### Fixed
+
+- Dashboard card "Your Google numbers" now renders **only on the AdminDashboard** page.
+  Added `instanceof AdminDashboardController` guard as the first check in `hookDisplayDashboardTop()`;
+  previously the card was shown on every BO page (Modules, Performance, etc.).
+
+---
+
+## [1.1.0] — 2026-07-01
+
+### Changed
+
+- Promo ads panel now loads dynamically from `https://zeyvro.com/promo/modules.json`
+  with a 12h global cache in `Configuration` (keys `ZEYVRO_PROMO_FEED_CACHE` / `_TS`).
+  Falls back to a generic brand banner (no prices) when the feed is unavailable.
+- Current module auto-excluded from promo cards (field `module` in feed).
+- New build flag `PROMO_REMOTE_ENABLED = true` (set to `false` in Addons/-nolic builds
+  to disable all remote calls from the ads panel).
+- Hardcoded card prices removed; prices now live exclusively in the remote feed.
+- **i18n**: promo banner and cards are now bilingual (ES/EN) based on the BO employee's
+  language. Generic banner text uses `$this->l()` with ES + EN catalogs. Feed card fields
+  (`name`, `desc`, `price`, `url`) support `{es, en}` maps via new `zvLocalize()` helper.
+  New `zvGetEmployeeIso()` reads `context->employee->id_lang`, fallback to `context->language`,
+  fallback `'es'`.
+
+---
+
 ## [1.0.0] — 2026-06-30
 
 ### Added

@@ -67,3 +67,5 @@ $_MODULE['<{zeyvro_connections}adminzeyvroconnectionscontroller>6a985a956c915341
 $_MODULE['<{zeyvro_connections}adminzeyvroconnectionscontroller>1be12f64466215f3ffb2a7879ec57ee8'] = 'Claves IA guardadas.';
 $_MODULE['<{zeyvro_connections}adminzeyvroconnectionscontroller>783413d18ddb5cb2492179bf2acfd7cf'] = 'Clave API válida:';
 $_MODULE['<{zeyvro_connections}adminzeyvroconnectionscontroller>15776ba9e9a11ad287a8d3baf5833a6f'] = 'Clave API inválida:';
+$_MODULE['<{zeyvro_connections}zeyvro_connections>212648795ee66b21e544548fc3e0c896'] = 'Módulos premium para PS8 que no caducan ni te atan — código limpio, pago único.';
+$_MODULE['<{zeyvro_connections}zeyvro_connections>e1a028559f9f53b63f6b88387a29d91d'] = 'Descúbrelos →';

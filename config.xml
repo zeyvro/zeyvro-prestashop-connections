@@ -2,7 +2,7 @@
 <module>
     <name>zeyvro_connections</name>
     <displayName><![CDATA[Zeyvro Connections]]></displayName>
-    <version><![CDATA[1.0.0]]></version>
+    <version><![CDATA[1.1.1]]></version>
     <description><![CDATA[Google OAuth hub (GSC/GA4) and AI keys manager for Zeyvro modules.]]></description>
     <author><![CDATA[Zeyvro]]></author>
     <tab><![CDATA[analytics_stats]]></tab>
