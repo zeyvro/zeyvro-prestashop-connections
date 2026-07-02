@@ -6,61 +6,71 @@
  */
 global $_MODULE;
 $_MODULE = [];
-$_MODULE['<{zeyvro_connections}zeyvro_connections>10feb447799cb065b63e38fadf3ef6ec'] = 'Zeyvro Connections';
-$_MODULE['<{zeyvro_connections}zeyvro_connections>18cc0b3341f82f3460103db8db2ce595'] = 'Hub de OAuth de Google (GSC/GA4) y gestor de claves de IA para los módulos Zeyvro.';
-$_MODULE['<{zeyvro_connections}zeyvro_connections>3b51c23534f3d799674d1790612bc8ee'] = '¿Seguro? Los tokens y las claves NO se borrarán.';
-$_MODULE['<{zeyvro_connections}panel_dashboard>37a88e0845413894aecb470b213b5fe0'] = 'Tus números de Google — últimos 28 días';
-$_MODULE['<{zeyvro_connections}panel_dashboard>49aadfe77e4f75653e2f65b48f0676bc'] = 'Impresiones (GSC)';
-$_MODULE['<{zeyvro_connections}panel_dashboard>66c1b4c7f3dc385b68a9fa903ccd016d'] = 'Búsqueda';
-$_MODULE['<{zeyvro_connections}panel_dashboard>8c8daee663806f0dc3094260fb5868cb'] = 'Error al cargar los datos de Search Console';
-$_MODULE['<{zeyvro_connections}panel_dashboard>8ecab17fedcbd9868e029038c5307a81'] = 'Pos.';
-$_MODULE['<{zeyvro_connections}panel_dashboard>9744e0a696cb75b8f8aa5a110e5c1fdf'] = 'Top 5 búsquedas (clics)';
-$_MODULE['<{zeyvro_connections}panel_dashboard>a43549ba561eea4a362f32d9c3aa5707'] = 'Usuarios activos (GA4)';
-$_MODULE['<{zeyvro_connections}panel_dashboard>aeeaa81830c0726cc262839ae4732612'] = 'Error al cargar los datos de Google Analytics GA4';
-$_MODULE['<{zeyvro_connections}panel_dashboard>cbdb553aaace16e77bb205e9bc3375ef'] = 'Clics';
-$_MODULE['<{zeyvro_connections}panel_dashboard>cdc1f01d252750d4257b6e0925aaf862'] = 'Sesiones (GA4)';
-$_MODULE['<{zeyvro_connections}panel_dashboard>edc8c0c372d6d23c9f88e56a8bf53474'] = 'Clics (GSC)';
-$_MODULE['<{zeyvro_connections}panel_dashboard>f1206f9fadc5ce41694f69129aecac26'] = 'Configurar';
-$_MODULE['<{zeyvro_connections}panel_health>01ec8d023259397c0e10663b449f5881'] = 'Google Analytics GA4';
-$_MODULE['<{zeyvro_connections}panel_health>0cbc6611f5540bd0809a388dc95a615b'] = 'Probar';
-$_MODULE['<{zeyvro_connections}panel_health>1714ef7e843e7735ce68bebe872f33e5'] = 'Estado de la conexión';
-$_MODULE['<{zeyvro_connections}panel_health>40af121c2681989b6d949a23c2da6bf9'] = 'La clave es válida';
-$_MODULE['<{zeyvro_connections}panel_health>4243784eac7728b8e6339bdafe240e01'] = 'Google Search Console';
-$_MODULE['<{zeyvro_connections}panel_health>42cd08444ffd9823bf4a06c4e5f8dec6'] = 'Error de red';
-$_MODULE['<{zeyvro_connections}panel_health>44e6108ff458cea05eca82b296ef617f'] = 'Comprobando...';
-$_MODULE['<{zeyvro_connections}panel_health>4d3d769b812b6faa6b76e1a8abaece2d'] = 'Activo';
-$_MODULE['<{zeyvro_connections}panel_health>5ad234cb2cde4266195252a23ca7d84e'] = 'Propiedad';
-$_MODULE['<{zeyvro_connections}panel_health>61aa63eb3ac1c3408640463ee5fe8aa3'] = 'Configurada';
-$_MODULE['<{zeyvro_connections}panel_health>7b277018e43d41bc445731092b91547d'] = 'Sin conectar';
-$_MODULE['<{zeyvro_connections}panel_health>7fcc2ec7b7219ab4d8387bd1f8dfd4ce'] = 'Guardar claves de IA';
-$_MODULE['<{zeyvro_connections}panel_health>aee9784c03b80d38d3271cde2b252b8d'] = 'Error desconocido';
-$_MODULE['<{zeyvro_connections}panel_health>d66c3b15a99ecdf65d23e0d1f2a5f47b'] = 'Claves de IA (para módulos que las necesiten)';
-$_MODULE['<{zeyvro_connections}panel_health>db3f921088947d83680a80a0285ef414'] = 'Sin configurar';
-$_MODULE['<{zeyvro_connections}panel_health>f4ab4ec5142b587d1ce361e247dbe562'] = 'Estas claves son opcionales. Las usan los módulos de pago de Zeyvro con funciones de IA.';
-$_MODULE['<{zeyvro_connections}panel_health>f6ab2d5d47935ec62410c5a522057350'] = 'APIs de Google';
-$_MODULE['<{zeyvro_connections}panel_oauth>2e6b2fa732029483485537b653abbefe'] = 'Desconectar GA4';
-$_MODULE['<{zeyvro_connections}panel_oauth>2ec0d16e4ca169baedb9b2d50ec5c6d7'] = 'Conectado';
-$_MODULE['<{zeyvro_connections}panel_oauth>391d626eadcec39f7b1ec64088f49872'] = 'Guarda antes el Client ID y el Client Secret.';
-$_MODULE['<{zeyvro_connections}panel_oauth>43031118a545608417532d43c55fb9bd'] = 'URL copiada al portapapeles';
-$_MODULE['<{zeyvro_connections}panel_oauth>4b5bd08cdae9de12cbbeb51623e0d6d3'] = 'Paso 2a: Conectar Google Search Console';
-$_MODULE['<{zeyvro_connections}panel_oauth>4bd22cef1233e0c01452e1cf95e2d924'] = 'Propiedad activa (GA4)';
-$_MODULE['<{zeyvro_connections}panel_oauth>528567649ba10894b1d807af87cf97b6'] = 'Guardar propiedad GA4';
-$_MODULE['<{zeyvro_connections}panel_oauth>69398c97139983bbffc7e6d6068dea76'] = 'Crea un proyecto en console.cloud.google.com, activa «Search Console API» y «Google Analytics Data API», crea credenciales OAuth 2.0 (tipo Web) y añade la siguiente URL de retorno:';
-$_MODULE['<{zeyvro_connections}panel_oauth>734082edf44417dd19cc65943aa65c36'] = 'Client Secret';
-$_MODULE['<{zeyvro_connections}panel_oauth>76525f0f34b48475e5ca33f71d296f3b'] = 'Client ID';
-$_MODULE['<{zeyvro_connections}panel_oauth>78129268b86ce638316e2694815cdc57'] = 'Google OAuth — Tus credenciales';
-$_MODULE['<{zeyvro_connections}panel_oauth>7b277018e43d41bc445731092b91547d'] = 'Sin conectar';
-$_MODULE['<{zeyvro_connections}panel_oauth>7c52d172a3de053e37d88afc7b0e1c5b'] = 'Conectar con Google (GSC)';
-$_MODULE['<{zeyvro_connections}panel_oauth>802243a7953f7ca74b041fa6c36509e9'] = 'Déjalo en blanco para conservar el actual';
-$_MODULE['<{zeyvro_connections}panel_oauth>803c51e030a67aa82a8d7ab0cac57fb0'] = 'Conectar con Google (GA4)';
-$_MODULE['<{zeyvro_connections}panel_oauth>a87147a0aa4632b246a3373c114f35e3'] = 'Desconectar GSC';
-$_MODULE['<{zeyvro_connections}panel_oauth>b0278ec7880c226a2a849f22f91f2b6b'] = 'Propiedad activa (GSC)';
-$_MODULE['<{zeyvro_connections}panel_oauth>b33ca08a98252afdadd225277670b9fe'] = 'No se han encontrado propiedades verificadas en tu cuenta.';
-$_MODULE['<{zeyvro_connections}panel_oauth>d3fd79e85b418813f20227daf406eb5d'] = 'No se han encontrado propiedades de GA4 en tu cuenta.';
-$_MODULE['<{zeyvro_connections}panel_oauth>dd0acefc644f8f08b40db73dc0a3cccc'] = 'Guardar propiedad GSC';
-$_MODULE['<{zeyvro_connections}panel_oauth>ec6d300cfa26cb1632d73755b02ce7e0'] = 'Paso 2b: Conectar Google Analytics GA4';
-$_MODULE['<{zeyvro_connections}panel_oauth>f0ac1c09e09fa027870950aa1151faa5'] = 'Guardar credenciales';
-$_MODULE['<{zeyvro_connections}panel_oauth>f119cfffe723f27f72587092c873ac67'] = 'Paso 1: Credenciales de tu proyecto de Google Cloud';
+
+// source: zeyvro_connections
+$_MODULE['<{zeyvro_connections}prestashop>zeyvro_connections_10feb447799cb065b63e38fadf3ef6ec'] = 'Zeyvro Connections';
+$_MODULE['<{zeyvro_connections}prestashop>zeyvro_connections_18cc0b3341f82f3460103db8db2ce595'] = 'Hub de OAuth de Google (GSC/GA4) y gestor de claves de IA para los módulos Zeyvro.';
+$_MODULE['<{zeyvro_connections}prestashop>zeyvro_connections_3b51c23534f3d799674d1790612bc8ee'] = '¿Seguro? Los tokens y las claves NO se borrarán.';
+
+// source: panel_dashboard
+$_MODULE['<{zeyvro_connections}prestashop>panel_dashboard_37a88e0845413894aecb470b213b5fe0'] = 'Tus números de Google — últimos 28 días';
+$_MODULE['<{zeyvro_connections}prestashop>panel_dashboard_49aadfe77e4f75653e2f65b48f0676bc'] = 'Impresiones (GSC)';
+$_MODULE['<{zeyvro_connections}prestashop>panel_dashboard_66c1b4c7f3dc385b68a9fa903ccd016d'] = 'Búsqueda';
+$_MODULE['<{zeyvro_connections}prestashop>panel_dashboard_8c8daee663806f0dc3094260fb5868cb'] = 'Error al cargar los datos de Search Console';
+$_MODULE['<{zeyvro_connections}prestashop>panel_dashboard_8ecab17fedcbd9868e029038c5307a81'] = 'Pos.';
+$_MODULE['<{zeyvro_connections}prestashop>panel_dashboard_9744e0a696cb75b8f8aa5a110e5c1fdf'] = 'Top 5 búsquedas (clics)';
+$_MODULE['<{zeyvro_connections}prestashop>panel_dashboard_a43549ba561eea4a362f32d9c3aa5707'] = 'Usuarios activos (GA4)';
+$_MODULE['<{zeyvro_connections}prestashop>panel_dashboard_aeeaa81830c0726cc262839ae4732612'] = 'Error al cargar los datos de Google Analytics GA4';
+$_MODULE['<{zeyvro_connections}prestashop>panel_dashboard_cbdb553aaace16e77bb205e9bc3375ef'] = 'Clics';
+$_MODULE['<{zeyvro_connections}prestashop>panel_dashboard_cdc1f01d252750d4257b6e0925aaf862'] = 'Sesiones (GA4)';
+$_MODULE['<{zeyvro_connections}prestashop>panel_dashboard_edc8c0c372d6d23c9f88e56a8bf53474'] = 'Clics (GSC)';
+$_MODULE['<{zeyvro_connections}prestashop>panel_dashboard_f1206f9fadc5ce41694f69129aecac26'] = 'Configurar';
+
+// source: panel_health
+$_MODULE['<{zeyvro_connections}prestashop>panel_health_01ec8d023259397c0e10663b449f5881'] = 'Google Analytics GA4';
+$_MODULE['<{zeyvro_connections}prestashop>panel_health_0cbc6611f5540bd0809a388dc95a615b'] = 'Probar';
+$_MODULE['<{zeyvro_connections}prestashop>panel_health_1714ef7e843e7735ce68bebe872f33e5'] = 'Estado de la conexión';
+$_MODULE['<{zeyvro_connections}prestashop>panel_health_40af121c2681989b6d949a23c2da6bf9'] = 'La clave es válida';
+$_MODULE['<{zeyvro_connections}prestashop>panel_health_4243784eac7728b8e6339bdafe240e01'] = 'Google Search Console';
+$_MODULE['<{zeyvro_connections}prestashop>panel_health_42cd08444ffd9823bf4a06c4e5f8dec6'] = 'Error de red';
+$_MODULE['<{zeyvro_connections}prestashop>panel_health_44e6108ff458cea05eca82b296ef617f'] = 'Comprobando...';
+$_MODULE['<{zeyvro_connections}prestashop>panel_health_4d3d769b812b6faa6b76e1a8abaece2d'] = 'Activo';
+$_MODULE['<{zeyvro_connections}prestashop>panel_health_5ad234cb2cde4266195252a23ca7d84e'] = 'Propiedad';
+$_MODULE['<{zeyvro_connections}prestashop>panel_health_61aa63eb3ac1c3408640463ee5fe8aa3'] = 'Configurada';
+$_MODULE['<{zeyvro_connections}prestashop>panel_health_7b277018e43d41bc445731092b91547d'] = 'Sin conectar';
+$_MODULE['<{zeyvro_connections}prestashop>panel_health_7fcc2ec7b7219ab4d8387bd1f8dfd4ce'] = 'Guardar claves de IA';
+$_MODULE['<{zeyvro_connections}prestashop>panel_health_aee9784c03b80d38d3271cde2b252b8d'] = 'Error desconocido';
+$_MODULE['<{zeyvro_connections}prestashop>panel_health_d66c3b15a99ecdf65d23e0d1f2a5f47b'] = 'Claves de IA (para módulos que las necesiten)';
+$_MODULE['<{zeyvro_connections}prestashop>panel_health_db3f921088947d83680a80a0285ef414'] = 'Sin configurar';
+$_MODULE['<{zeyvro_connections}prestashop>panel_health_f4ab4ec5142b587d1ce361e247dbe562'] = 'Estas claves son opcionales. Las usan los módulos de pago de Zeyvro con funciones de IA.';
+$_MODULE['<{zeyvro_connections}prestashop>panel_health_f6ab2d5d47935ec62410c5a522057350'] = 'APIs de Google';
+
+// source: panel_oauth
+$_MODULE['<{zeyvro_connections}prestashop>panel_oauth_2e6b2fa732029483485537b653abbefe'] = 'Desconectar GA4';
+$_MODULE['<{zeyvro_connections}prestashop>panel_oauth_2ec0d16e4ca169baedb9b2d50ec5c6d7'] = 'Conectado';
+$_MODULE['<{zeyvro_connections}prestashop>panel_oauth_391d626eadcec39f7b1ec64088f49872'] = 'Guarda antes el Client ID y el Client Secret.';
+$_MODULE['<{zeyvro_connections}prestashop>panel_oauth_43031118a545608417532d43c55fb9bd'] = 'URL copiada al portapapeles';
+$_MODULE['<{zeyvro_connections}prestashop>panel_oauth_4b5bd08cdae9de12cbbeb51623e0d6d3'] = 'Paso 2a: Conectar Google Search Console';
+$_MODULE['<{zeyvro_connections}prestashop>panel_oauth_4bd22cef1233e0c01452e1cf95e2d924'] = 'Propiedad activa (GA4)';
+$_MODULE['<{zeyvro_connections}prestashop>panel_oauth_528567649ba10894b1d807af87cf97b6'] = 'Guardar propiedad GA4';
+$_MODULE['<{zeyvro_connections}prestashop>panel_oauth_69398c97139983bbffc7e6d6068dea76'] = 'Crea un proyecto en console.cloud.google.com, activa «Search Console API» y «Google Analytics Data API», crea credenciales OAuth 2.0 (tipo Web) y añade la siguiente URL de retorno:';
+$_MODULE['<{zeyvro_connections}prestashop>panel_oauth_734082edf44417dd19cc65943aa65c36'] = 'Client Secret';
+$_MODULE['<{zeyvro_connections}prestashop>panel_oauth_76525f0f34b48475e5ca33f71d296f3b'] = 'Client ID';
+$_MODULE['<{zeyvro_connections}prestashop>panel_oauth_78129268b86ce638316e2694815cdc57'] = 'Google OAuth — Tus credenciales';
+$_MODULE['<{zeyvro_connections}prestashop>panel_oauth_7b277018e43d41bc445731092b91547d'] = 'Sin conectar';
+$_MODULE['<{zeyvro_connections}prestashop>panel_oauth_7c52d172a3de053e37d88afc7b0e1c5b'] = 'Conectar con Google (GSC)';
+$_MODULE['<{zeyvro_connections}prestashop>panel_oauth_802243a7953f7ca74b041fa6c36509e9'] = 'Déjalo en blanco para conservar el actual';
+$_MODULE['<{zeyvro_connections}prestashop>panel_oauth_803c51e030a67aa82a8d7ab0cac57fb0'] = 'Conectar con Google (GA4)';
+$_MODULE['<{zeyvro_connections}prestashop>panel_oauth_a87147a0aa4632b246a3373c114f35e3'] = 'Desconectar GSC';
+$_MODULE['<{zeyvro_connections}prestashop>panel_oauth_b0278ec7880c226a2a849f22f91f2b6b'] = 'Propiedad activa (GSC)';
+$_MODULE['<{zeyvro_connections}prestashop>panel_oauth_b33ca08a98252afdadd225277670b9fe'] = 'No se han encontrado propiedades verificadas en tu cuenta.';
+$_MODULE['<{zeyvro_connections}prestashop>panel_oauth_d3fd79e85b418813f20227daf406eb5d'] = 'No se han encontrado propiedades de GA4 en tu cuenta.';
+$_MODULE['<{zeyvro_connections}prestashop>panel_oauth_dd0acefc644f8f08b40db73dc0a3cccc'] = 'Guardar propiedad GSC';
+$_MODULE['<{zeyvro_connections}prestashop>panel_oauth_ec6d300cfa26cb1632d73755b02ce7e0'] = 'Paso 2b: Conectar Google Analytics GA4';
+$_MODULE['<{zeyvro_connections}prestashop>panel_oauth_f0ac1c09e09fa027870950aa1151faa5'] = 'Guardar credenciales';
+$_MODULE['<{zeyvro_connections}prestashop>panel_oauth_f119cfffe723f27f72587092c873ac67'] = 'Paso 1: Credenciales de tu proyecto de Google Cloud';
+
+// source: adminzeyvroconnectionscontroller (formato PS8 admin ctrl)
 $_MODULE['<{zeyvro_connections}adminzeyvroconnectionscontroller>10feb447799cb065b63e38fadf3ef6ec'] = 'Zeyvro Connections';
 $_MODULE['<{zeyvro_connections}adminzeyvroconnectionscontroller>aaa266748cc42ad4e752e2b6465357fa'] = 'Conectado con éxito:';
 $_MODULE['<{zeyvro_connections}adminzeyvroconnectionscontroller>913f6de259ee7ed29434ca3cb10d156f'] = 'Google Search Console desconectado.';
@@ -72,5 +82,7 @@ $_MODULE['<{zeyvro_connections}adminzeyvroconnectionscontroller>6a985a956c915341
 $_MODULE['<{zeyvro_connections}adminzeyvroconnectionscontroller>1be12f64466215f3ffb2a7879ec57ee8'] = 'Claves IA guardadas.';
 $_MODULE['<{zeyvro_connections}adminzeyvroconnectionscontroller>783413d18ddb5cb2492179bf2acfd7cf'] = 'Clave API válida:';
 $_MODULE['<{zeyvro_connections}adminzeyvroconnectionscontroller>15776ba9e9a11ad287a8d3baf5833a6f'] = 'Clave API inválida:';
+
+// source: zeyvro_connections (trait — anuncios, formato heredado)
 $_MODULE['<{zeyvro_connections}zeyvro_connections>212648795ee66b21e544548fc3e0c896'] = 'Módulos premium para PS8 que no caducan ni te atan — código limpio, pago único.';
 $_MODULE['<{zeyvro_connections}zeyvro_connections>e1a028559f9f53b63f6b88387a29d91d'] = 'Descúbrelos →';
