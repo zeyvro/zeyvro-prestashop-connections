@@ -15,7 +15,7 @@ Format: [Keep a Changelog](https://keepachangelog.com/en/1.0.0/) · [Semantic Ve
   `AdminZeyvroConnectionsController::zvTestGemini/zvTestOpenAI/zvTestClaude`.
   Without this, a slow or unreachable Google/AI endpoint could block a PHP-FPM worker for up
   to ~120 s (kernel TCP connect timeout), exhausting the ondemand pool (max_children=10) and
-  making demo.zeyvro.com unresponsive. Root cause of the 2026-07-02 incidents.
+  making the staging store unresponsive. Root cause of the 2026-07-02 incidents.
 
 - Removed `opcache_reset()` and `PrestaShopAutoload::generateIndex()` from `clearAllCaches()`
   in `ZeyvroModuleTrait`. These operations invalidate or rebuild shared server state and are too
