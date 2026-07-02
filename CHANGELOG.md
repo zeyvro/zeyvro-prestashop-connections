@@ -5,6 +5,30 @@ Format: [Keep a Changelog](https://keepachangelog.com/en/1.0.0/) · [Semantic Ve
 
 ---
 
+## [1.1.5] — 2026-07-02
+
+### Fixed
+
+- Added `CURLOPT_CONNECTTIMEOUT => 5` to every `curl_setopt_array` call that was missing it:
+  `ZeyvroGA4::apiGet`, `ZeyvroGA4::apiPost`, `ZeyvroGSC::apiGet`, `ZeyvroGSC::apiPost`,
+  `ZeyvroOAuth::revokeTokens`, `ZeyvroOAuth::postToGoogle`,
+  `AdminZeyvroConnectionsController::zvTestGemini/zvTestOpenAI/zvTestClaude`.
+  Without this, a slow or unreachable Google/AI endpoint could block a PHP-FPM worker for up
+  to ~120 s (kernel TCP connect timeout), exhausting the ondemand pool (max_children=10) and
+  making demo.zeyvro.com unresponsive. Root cause of the 2026-07-02 incidents.
+
+- Removed `opcache_reset()` and `PrestaShopAutoload::generateIndex()` from `clearAllCaches()`
+  in `ZeyvroModuleTrait`. These operations invalidate or rebuild shared server state and are too
+  heavy for the install/upgrade cycle. `clearAllCaches()` now only calls `clearSmartyCache` +
+  `Media::clearCache`.
+
+### Build
+
+- `build-module-zip.py`: wired `verify-module-build.py` gate (checks 1-37) after testzip.
+  ROJO → ZIP deleted + exit(1). Gate call matches the pattern used in `zeyvro_insights`.
+
+---
+
 ## [1.1.4] — 2026-07-02
 
 ### Fixed

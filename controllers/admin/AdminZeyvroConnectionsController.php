@@ -216,7 +216,11 @@ class AdminZeyvroConnectionsController extends ModuleAdminController
             return ['valid' => false, 'message' => 'No key configured.'];
         }
         $ch = curl_init('https://generativelanguage.googleapis.com/v1beta/models?key=' . urlencode($key));
-        curl_setopt_array($ch, [CURLOPT_RETURNTRANSFER => true, CURLOPT_TIMEOUT => 10]);
+        curl_setopt_array($ch, [
+            CURLOPT_RETURNTRANSFER => true,
+            CURLOPT_CONNECTTIMEOUT => 5,
+            CURLOPT_TIMEOUT        => 10,
+        ]);
         $resp = curl_exec($ch);
         $code = (int) curl_getinfo($ch, CURLINFO_HTTP_CODE);
         curl_close($ch);
@@ -238,6 +242,7 @@ class AdminZeyvroConnectionsController extends ModuleAdminController
         $ch = curl_init('https://api.openai.com/v1/models');
         curl_setopt_array($ch, [
             CURLOPT_RETURNTRANSFER => true,
+            CURLOPT_CONNECTTIMEOUT => 5,
             CURLOPT_TIMEOUT        => 10,
             CURLOPT_HTTPHEADER     => ['Authorization: Bearer ' . $key],
         ]);
@@ -262,6 +267,7 @@ class AdminZeyvroConnectionsController extends ModuleAdminController
         $ch = curl_init('https://api.anthropic.com/v1/models');
         curl_setopt_array($ch, [
             CURLOPT_RETURNTRANSFER => true,
+            CURLOPT_CONNECTTIMEOUT => 5,
             CURLOPT_TIMEOUT        => 10,
             CURLOPT_HTTPHEADER     => [
                 'x-api-key: ' . $key,

@@ -237,14 +237,8 @@ trait ZeyvroConnectionsTrait
     public function clearAllCaches(): void
     {
         try {
-            if (function_exists('opcache_reset')) {
-                @opcache_reset();
-            }
             @Tools::clearSmartyCache();
             @Media::clearCache();
-            if (class_exists('PrestaShopAutoload')) {
-                @PrestaShopAutoload::getInstance()->generateIndex();
-            }
         } catch (\Throwable $t) {
             // best-effort — nunca rompe install/upgrade
         }
@@ -275,7 +269,7 @@ trait ZeyvroConnectionsTrait
 
     /**
      * Parte común del install: registra el hook de auto-reparación,
-     * crea/normaliza tabs, limpia cachés.
+     * crea/normaliza tabs, limpia cachés ligeras.
      */
     protected function installBase(): bool
     {

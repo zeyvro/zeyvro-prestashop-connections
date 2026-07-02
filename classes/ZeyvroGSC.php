@@ -182,6 +182,7 @@ class ZeyvroGSC
                 'Authorization: Bearer ' . $this->token,
                 'Accept: application/json',
             ],
+            CURLOPT_CONNECTTIMEOUT => 5,
             CURLOPT_TIMEOUT        => 30,
             CURLOPT_SSL_VERIFYPEER => true,
         ]);
@@ -202,6 +203,7 @@ class ZeyvroGSC
                 'Content-Type: application/json',
                 'Accept: application/json',
             ],
+            CURLOPT_CONNECTTIMEOUT => 5,
             CURLOPT_TIMEOUT        => 30,
             CURLOPT_SSL_VERIFYPEER => true,
         ]);

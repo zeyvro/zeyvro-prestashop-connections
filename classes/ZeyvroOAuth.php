@@ -173,7 +173,11 @@ class ZeyvroOAuth
 
         if ($token) {
             $ch = curl_init(self::GOOGLE_REVOKE_URL . '?token=' . urlencode($token));
-            curl_setopt_array($ch, [CURLOPT_RETURNTRANSFER => true, CURLOPT_TIMEOUT => 10]);
+            curl_setopt_array($ch, [
+                CURLOPT_RETURNTRANSFER => true,
+                CURLOPT_CONNECTTIMEOUT => 5,
+                CURLOPT_TIMEOUT        => 10,
+            ]);
             curl_exec($ch);
             curl_close($ch);
         }
@@ -269,6 +273,7 @@ class ZeyvroOAuth
             CURLOPT_POST           => true,
             CURLOPT_POSTFIELDS     => $postData,
             CURLOPT_RETURNTRANSFER => true,
+            CURLOPT_CONNECTTIMEOUT => 5,
             CURLOPT_TIMEOUT        => 30,
             CURLOPT_HTTPHEADER     => ['Content-Type: application/x-www-form-urlencoded'],
             CURLOPT_SSL_VERIFYPEER => true,

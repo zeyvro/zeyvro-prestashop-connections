@@ -204,6 +204,7 @@ class ZeyvroGA4
                 'Authorization: Bearer ' . $this->token,
                 'Accept: application/json',
             ],
+            CURLOPT_CONNECTTIMEOUT => 5,
             CURLOPT_TIMEOUT        => 30,
         ]);
         $response = curl_exec($ch);
@@ -222,6 +223,7 @@ class ZeyvroGA4
                 'Authorization: Bearer ' . $this->token,
                 'Content-Type: application/json',
             ],
+            CURLOPT_CONNECTTIMEOUT => 5,
             CURLOPT_TIMEOUT        => 30,
         ]);
         $response = curl_exec($ch);

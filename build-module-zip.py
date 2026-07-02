@@ -2,10 +2,10 @@
 Genera _dist/zeyvro_connections-<VERSION>.zip y lo copia a produccion global.
 Sigue REGLAS-DURAS §12-bis: date_time mtime real, normaliza CRLF->LF, SHA256 dual.
 """
-import os, zipfile, pathlib, shutil, hashlib, sys, time
+import os, zipfile, pathlib, shutil, hashlib, sys, time, subprocess
 
 REPO_ROOT = pathlib.Path(__file__).resolve().parent
-VERSION   = "1.1.4"
+VERSION   = "1.1.5"
 OUT_DIR   = REPO_ROOT / "_dist"
 PROD_DIR  = pathlib.Path(r"C:\Dev\zeyvro\_dist\produccion\free\zeyvro_connections")
 OUT_ZIP   = OUT_DIR / f"zeyvro_connections-{VERSION}.zip"
@@ -24,6 +24,7 @@ EXCLUDE_ROOT_FILES = {
     "CLAUDE.md", ".gitignore", ".gitattributes",
     ".php-cs-fixer.dist.php", ".php-cs-fixer.cache",
     "build-module-zip.py", "verify-module-build.py",
+    "config_es.xml",
 }
 
 EXCLUDE_SUFFIXES = {".template", ".bak", ".orig"}
@@ -76,6 +77,22 @@ err = zipfile.ZipFile(OUT_ZIP).testzip()
 if err:
     print(f"ERROR ZIP corrupto: {err}", file=sys.stderr)
     sys.exit(1)
+
+# ── Gate: verify-module-build.py (ENFORCEMENT 2026-07-02) ────────────────────
+_VERIFY_GATE = pathlib.Path(r"C:\Dev\_ecosystem\scripts\verify-module-build.py")
+if _VERIFY_GATE.exists():
+    print(f"[verify-gate] Ejecutando puerta checks 1-37 sobre {OUT_ZIP.name}...")
+    _gate_r = subprocess.run([sys.executable, str(_VERIFY_GATE), str(OUT_ZIP), "sale", ZIP_ROOT, VERSION])
+    if _gate_r.returncode != 0:
+        try:
+            OUT_ZIP.unlink()
+        except OSError:
+            pass
+        print(f"ERROR: verify-module-build.py ROJO — ZIP ELIMINADO. Corregir los fallos.", file=sys.stderr)
+        sys.exit(1)
+    print("[verify-gate] VERDE — todos los checks OK")
+else:
+    print(f"WARNING: verify-gate no encontrado en {_VERIFY_GATE} — puerta omitida", file=sys.stderr)
 
 shutil.copy2(OUT_ZIP, PROD_ZIP)
 err2 = zipfile.ZipFile(PROD_ZIP).testzip()
