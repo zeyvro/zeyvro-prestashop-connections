@@ -5,6 +5,16 @@ Format: [Keep a Changelog](https://keepachangelog.com/en/1.0.0/) · [Semantic Ve
 
 ---
 
+## [1.1.6] — 2026-07-04
+
+### Changed
+
+- **Tanda Trait Fase B4 — fuente única del trait:** `use ZeyvroConnectionsTrait;` → `use ZeyvroModuleTrait;` en `zeyvro_connections.php`; `classes/ZeyvroModuleTrait.php` reemplazado por copia VERBATIM del canon `_shared/ZeyvroModuleTrait.php` (sha256 `1c0a27c234f7e82f012f83fc8a98d62f0189626e17df87c181ee35ba12a59119`). El nombre exclusivo `ZeyvroConnectionsTrait` (adoptado para evitar colisión con otros módulos Zeyvro coinstalados, Fase A) queda superseded por el canon unificado — ahora TODOS los módulos Zeyvro cargan exactamente la misma copia, cerrando el riesgo de version-skew del guard `trait_exists` de raíz. 0 referencias restantes a `ZeyvroConnectionsTrait` en código (verificado por grep en todo el módulo y en `modulos-prestashop/`). Sin cambio de comportamiento observable.
+
+### Fixed
+
+- `translations/es.php`: las 2 claves del banner genérico (`zeyvro_connections_212648795e...`/`...e1a02855...`) tenían el segmento fijo mal formado (`<{zeyvro_connections}zeyvro_connections>` en vez de `<{zeyvro_connections}prestashop>`) y el hash sin el prefijo `zeyvro_connections_` — nunca habrían casado en runtime pese a existir. Corregidas al formato canónico.
+
 ## [1.1.5] — 2026-07-02
 
 ### Fixed
