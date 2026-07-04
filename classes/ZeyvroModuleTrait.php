@@ -1,15 +1,10 @@
 <?php
 /**
- * ZeyvroConnectionsTrait — Base del módulo zeyvro_connections.
+ * ZeyvroModuleTrait — Base común compartida por todos los módulos Zeyvro.
  *
- * NOMBRE ÚNICO POR MÓDULO (regla REGLAS-DURAS §trampas):
- * Cada módulo declara su copia del trait con su propio nombre para evitar
- * version-skew cuando varios módulos Zeyvro coexisten en la misma instancia PS.
- * El guard if(!trait_exists) con nombre único garantiza que cada módulo carga
- * SU versión del trait (con renderZeyvroAds y demás métodos actuales).
- *
- * Origen: modulos-prestashop/_shared/ZeyvroModuleTrait.php
- *
+ * FUENTE ÚNICA: modulos-prestashop/_shared/ZeyvroModuleTrait.php
+ * Se copia VERBATIM en classes/ZeyvroModuleTrait.php de cada módulo.
+ * Nunca se modifica por módulo — los cambios van en la fuente y se propagan.
  *
  * Constantes que el módulo DEBE declarar (como `const` de clase):
  *   ZV_TAB_CLASS   — class_name del tab hijo  (ej. 'AdminZeyvroTurnstile')
@@ -27,7 +22,7 @@
  *
  * @author    Zeyvro
  * @copyright 2026 Zeyvro
- * @license   https://opensource.org/licenses/MIT  MIT License
+ * @license   MIT
  */
 
 if (!defined('_PS_VERSION_')) {
@@ -45,8 +40,8 @@ if (!defined('_PS_VERSION_')) {
 // php-cs-fixer @Symfony incluye `no_alternative_syntax` que lo convertiría a
 // llaves — por eso está excluida en .php-cs-fixer.dist.php. Es una contradicción
 // documentada del Validator; ver REGLAS-DURAS-deploy-git-modulos.md §trampas.
-if (!trait_exists('ZeyvroConnectionsTrait', false)) :
-trait ZeyvroConnectionsTrait
+if (!trait_exists('ZeyvroModuleTrait', false)) :
+trait ZeyvroModuleTrait
 {
     /* =========================================================================
      * TABS — ensureTabs() idempotente, sin early-return
@@ -269,7 +264,7 @@ trait ZeyvroConnectionsTrait
 
     /**
      * Parte común del install: registra el hook de auto-reparación,
-     * crea/normaliza tabs, limpia cachés ligeras.
+     * crea/normaliza tabs, limpia cachés.
      */
     protected function installBase(): bool
     {
@@ -359,7 +354,7 @@ trait ZeyvroConnectionsTrait
     public function renderZeyvroAds(): string
     {
         $promoEnabled = defined(static::class . '::PROMO_REMOTE_ENABLED')
-            ? (bool) static::PROMO_REMOTE_ENABLED
+            ? (bool) constant(static::class . '::PROMO_REMOTE_ENABLED')
             : true;
 
         $iso = $this->zvGetEmployeeIso();
