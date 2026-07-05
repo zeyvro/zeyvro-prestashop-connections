@@ -1,13 +1,11 @@
 <?php
 /**
- * Zeyvro Connections — Google OAuth hub (GSC/GA4) + AI keys for PrestaShop 8/9
- * Upgrade to 1.1.0: dynamic promo feed support (no schema changes)
+ * Zeyvro PrestaShop Module
  *
  * @author    Zeyvro <admin@zeyvro.com>
  * @copyright 2026 Zeyvro
  * @license   https://opensource.org/licenses/MIT  MIT License
  */
-
 if (!defined('_PS_VERSION_')) {
     exit;
 }

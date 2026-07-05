@@ -1,18 +1,6 @@
 <?php
 /**
- * ZeyvroConnections — API pública limpia del módulo zeyvro_connections.
- *
- * PrestaShop exige que la clase principal se llame igual que el módulo con
- * guion bajo (Zeyvro_connections). Esta facade expone el contrato estático
- * que consumen los módulos de pago sin acoplarse al nombre con underscore.
- *
- * Uso desde módulos de pago:
- *   if (Module::isInstalled('zeyvro_connections')) {
- *       require_once _PS_MODULE_DIR_ . 'zeyvro_connections/zeyvro_connections.php';
- *       $gsc = ZeyvroConnections::getGSC();            // ZeyvroGSC|null
- *       $ga4 = ZeyvroConnections::getGA4();            // ZeyvroGA4|null
- *       $key = ZeyvroConnections::getAI('gemini');     // string
- *   }
+ * Zeyvro PrestaShop Module
  *
  * @author    Zeyvro <admin@zeyvro.com>
  * @copyright 2026 Zeyvro

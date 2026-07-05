@@ -1,6 +1,6 @@
 <?php
 /**
- * Zeyvro Connections — Google OAuth hub (GSC/GA4) + AI keys for PrestaShop 8/9
+ * Zeyvro PrestaShop Module
  *
  * @author    Zeyvro <admin@zeyvro.com>
  * @copyright 2026 Zeyvro
@@ -20,29 +20,29 @@ class Zeyvro_connections extends Module
 {
     use ZeyvroModuleTrait;
 
-    public const ZV_TAB_CLASS    = 'AdminZeyvroConnections';
-    public const ZV_TAB_NAME     = 'Connections';
-    public const ZV_TAB_ICON     = 'link';
-    public const ZV_ADS_VARIANT  = 'free';
+    public const ZV_TAB_CLASS = 'AdminZeyvroConnections';
+    public const ZV_TAB_NAME = 'Connections';
+    public const ZV_TAB_ICON = 'link';
+    public const ZV_ADS_VARIANT = 'free';
     public const ZV_LICENSE_TYPE = 'free';
-    public const ZV_SCHEMA_TABV  = 'A';
-    public const ZV_SCHEMA_KEY   = 'ZEYVRO_CONN_TABV';
+    public const ZV_SCHEMA_TABV = 'A';
+    public const ZV_SCHEMA_KEY = 'ZEYVRO_CONN_TABV';
     public const PROMO_REMOTE_ENABLED = true;
 
     public function __construct()
     {
-        $this->name          = 'zeyvro_connections';
-        $this->tab           = 'analytics_stats';
-        $this->version       = '1.1.6';
-        $this->author        = 'Zeyvro';
+        $this->name = 'zeyvro_connections';
+        $this->tab = 'analytics_stats';
+        $this->version = '1.1.6';
+        $this->author = 'Zeyvro';
         $this->need_instance = 0;
-        $this->bootstrap     = true;
+        $this->bootstrap = true;
         $this->ps_versions_compliancy = ['min' => '8.0.0', 'max' => '9.99.99'];
 
         parent::__construct();
 
-        $this->displayName   = $this->l('Zeyvro Connections');
-        $this->description   = $this->l(
+        $this->displayName = $this->l('Zeyvro Connections');
+        $this->description = $this->l(
             'Google OAuth hub (GSC/GA4) and AI keys manager for Zeyvro modules.'
         );
         $this->confirmUninstall = $this->l('Sure? Tokens and keys will NOT be deleted.');
@@ -92,6 +92,7 @@ class Zeyvro_connections extends Module
                 );
             }
         }
+
         return true;
     }
 
@@ -101,6 +102,7 @@ class Zeyvro_connections extends Module
             $adminDir = str_replace(_PS_ROOT_DIR_ . DIRECTORY_SEPARATOR, '', _PS_ADMIN_DIR_);
             Configuration::updateValue('ZEYVRO_CONN_ADMIN_DIR', $adminDir);
         }
+
         return true;
     }
 
@@ -121,7 +123,7 @@ class Zeyvro_connections extends Module
      */
     public function hookDisplayDashboardTop($params): string
     {
-        if (!($this->context->controller instanceof AdminDashboardController)) {
+        if (!$this->context->controller instanceof AdminDashboardController) {
             return '';
         }
 
@@ -138,9 +140,9 @@ class Zeyvro_connections extends Module
         $this->context->smarty->assign([
             'zeyvro_conn_gsc_connected' => $gscConnected,
             'zeyvro_conn_ga4_connected' => $ga4Connected,
-            'zeyvro_conn_gsc'           => $gscData,
-            'zeyvro_conn_ga4'           => $ga4Data,
-            'zeyvro_conn_admin_url'     => $this->context->link->getAdminLink('AdminZeyvroConnections'),
+            'zeyvro_conn_gsc' => $gscData,
+            'zeyvro_conn_ga4' => $ga4Data,
+            'zeyvro_conn_admin_url' => $this->context->link->getAdminLink('AdminZeyvroConnections'),
         ]);
 
         return $this->display(__FILE__, 'views/templates/admin/panel_dashboard.tpl');
@@ -172,9 +174,10 @@ class Zeyvro_connections extends Module
             if (!class_exists('ZeyvroGSC', false)) {
                 require_once $dir . '/classes/ZeyvroGSC.php';
             }
-            $gsc      = new ZeyvroGSC();
+            $gsc = new ZeyvroGSC();
             $instance = $gsc->isConnected() ? $gsc : false;
         }
+
         return $instance ?: null;
     }
 
@@ -192,16 +195,17 @@ class Zeyvro_connections extends Module
             if (!class_exists('ZeyvroGA4', false)) {
                 require_once $dir . '/classes/ZeyvroGA4.php';
             }
-            $ga4      = new ZeyvroGA4();
+            $ga4 = new ZeyvroGA4();
             $instance = $ga4->isConnected() ? $ga4 : false;
         }
+
         return $instance ?: null;
     }
 
     /**
      * Devuelve la clave API del proveedor IA indicado, o '' si no configurada.
      *
-     * @param string $provider  'gemini' | 'openai' | 'claude'
+     * @param string $provider 'gemini' | 'openai' | 'claude'
      */
     public static function getAI(string $provider): string
     {
@@ -211,6 +215,7 @@ class Zeyvro_connections extends Module
             'claude' => 'ZEYVRO_CONN_AI_CLAUDE_KEY',
         ];
         $configKey = $map[$provider] ?? null;
+
         return $configKey ? (string) Configuration::get($configKey) : '';
     }
 
@@ -221,25 +226,26 @@ class Zeyvro_connections extends Module
     private function zvFetchGscSummary(): array
     {
         try {
-            $gsc   = new ZeyvroGSC();
+            $gsc = new ZeyvroGSC();
             $range = ZeyvroGSC::dateRange(28);
-            $rows  = $gsc->getSearchAnalytics($range['start'], $range['end'], ['query'], 10);
+            $rows = $gsc->getSearchAnalytics($range['start'], $range['end'], ['query'], 10);
             if (!$rows) {
                 return ['error' => true];
             }
             $totalClicks = $totalImpressions = 0;
             foreach ($rows as $row) {
-                $totalClicks      += $row['clicks'];
+                $totalClicks += $row['clicks'];
                 $totalImpressions += $row['impressions'];
             }
             usort($rows, function ($a, $b) { return $b['clicks'] <=> $a['clicks']; });
+
             return [
-                'clicks'      => $totalClicks,
+                'clicks' => $totalClicks,
                 'impressions' => $totalImpressions,
                 'top_queries' => array_slice($rows, 0, 5),
-                'site_url'    => rtrim((string) Configuration::get('ZEYVRO_CONN_GSC_SITE_URL'), '/'),
+                'site_url' => rtrim((string) Configuration::get('ZEYVRO_CONN_GSC_SITE_URL'), '/'),
             ];
-        } catch (\Throwable $e) {
+        } catch (Throwable $e) {
             return ['error' => true];
         }
     }
@@ -247,9 +253,9 @@ class Zeyvro_connections extends Module
     private function zvFetchGa4Summary(): array
     {
         try {
-            $ga4   = new ZeyvroGA4();
+            $ga4 = new ZeyvroGA4();
             $range = ZeyvroGA4::dateRange(28);
-            $rows  = $ga4->runReport(
+            $rows = $ga4->runReport(
                 [['name' => 'date']],
                 [['name' => 'sessions'], ['name' => 'activeUsers']],
                 $range['start'],
@@ -262,15 +268,16 @@ class Zeyvro_connections extends Module
             }
             $sessions = $activeUsers = 0;
             foreach ($rows as $row) {
-                $sessions    += (int) ($row['sessions']    ?? 0);
+                $sessions += (int) ($row['sessions'] ?? 0);
                 $activeUsers += (int) ($row['activeUsers'] ?? 0);
             }
+
             return [
-                'sessions'     => $sessions,
+                'sessions' => $sessions,
                 'active_users' => $activeUsers,
-                'property_id'  => (string) Configuration::get('ZEYVRO_CONN_GA4_PROPERTY_ID'),
+                'property_id' => (string) Configuration::get('ZEYVRO_CONN_GA4_PROPERTY_ID'),
             ];
-        } catch (\Throwable $e) {
+        } catch (Throwable $e) {
             return ['error' => true];
         }
     }
@@ -313,6 +320,7 @@ class Zeyvro_connections extends Module
                 usort($scripts, function ($a, $b) {
                     $va = preg_replace('/.*upgrade-(.+)\.php$/', '$1', $a);
                     $vb = preg_replace('/.*upgrade-(.+)\.php$/', '$1', $b);
+
                     return version_compare($va, $vb);
                 });
                 foreach ($scripts as $script) {
@@ -325,6 +333,7 @@ class Zeyvro_connections extends Module
                                 'zeyvro_connections: upgrade script ' . $sv . ' failed',
                                 3, null, 'zeyvro_connections', 0, true
                             );
+
                             return;
                         }
                     }
@@ -337,7 +346,7 @@ class Zeyvro_connections extends Module
             );
             $this->ensureTabs();
             $this->clearAllCaches();
-        } catch (\Exception $e) {
+        } catch (Exception $e) {
             PrestaShopLogger::addLog(
                 'zeyvro_connections auto-upgrade error: ' . $e->getMessage(),
                 3, null, 'zeyvro_connections', 0, true

@@ -1,11 +1,6 @@
 <?php
 /**
- * AdminZeyvroConnectionsController — Zeyvro Connections BO panel.
- *
- * Sections:
- *  1. OAuth setup (Client ID + Secret + Connect buttons for GSC/GA4)
- *  2. Health status (GSC / GA4 / AI keys with "Test" buttons)
- *  3. Site/property selector (once connected)
+ * Zeyvro PrestaShop Module
  *
  * @author    Zeyvro <admin@zeyvro.com>
  * @copyright 2026 Zeyvro
@@ -86,24 +81,24 @@ class AdminZeyvroConnectionsController extends ModuleAdminController
         $ga4Connected = ZeyvroOAuth::isConnected('ga4');
 
         $gscSites = $gscConnected ? (new ZeyvroGSC())->getVerifiedSites() : [];
-        $ga4Props = $ga4Connected ? (new ZeyvroGA4())->getProperties()    : [];
+        $ga4Props = $ga4Connected ? (new ZeyvroGA4())->getProperties() : [];
 
         $this->context->smarty->assign([
-            'zeyvro_conn_client_id'       => Configuration::get('ZEYVRO_CONN_OAUTH_CLIENT_ID'),
-            'zeyvro_conn_callback_url'     => $oauth->getCallbackUrl(),
-            'zeyvro_conn_gsc_connected'    => $gscConnected,
-            'zeyvro_conn_ga4_connected'    => $ga4Connected,
-            'zeyvro_conn_gsc_site'         => Configuration::get('ZEYVRO_CONN_GSC_SITE_URL'),
-            'zeyvro_conn_ga4_property'     => Configuration::get('ZEYVRO_CONN_GA4_PROPERTY_ID'),
-            'zeyvro_conn_gsc_sites'        => $gscSites,
-            'zeyvro_conn_ga4_props'        => $ga4Props,
-            'zeyvro_conn_gsc_auth_url'     => $oauth->getAuthUrl('gsc'),
-            'zeyvro_conn_ga4_auth_url'     => $oauth->getAuthUrl('ga4'),
-            'zeyvro_conn_ai_gemini_set'    => !empty(Configuration::get('ZEYVRO_CONN_AI_GEMINI_KEY')),
-            'zeyvro_conn_ai_openai_set'    => !empty(Configuration::get('ZEYVRO_CONN_AI_OPENAI_KEY')),
-            'zeyvro_conn_ai_claude_set'    => !empty(Configuration::get('ZEYVRO_CONN_AI_CLAUDE_KEY')),
-            'zeyvro_conn_admin_link'       => $this->context->link->getAdminLink('AdminZeyvroConnections'),
-            'zeyvro_conn_token'            => Tools::getAdminTokenLite('AdminZeyvroConnections'),
+            'zeyvro_conn_client_id' => Configuration::get('ZEYVRO_CONN_OAUTH_CLIENT_ID'),
+            'zeyvro_conn_callback_url' => $oauth->getCallbackUrl(),
+            'zeyvro_conn_gsc_connected' => $gscConnected,
+            'zeyvro_conn_ga4_connected' => $ga4Connected,
+            'zeyvro_conn_gsc_site' => Configuration::get('ZEYVRO_CONN_GSC_SITE_URL'),
+            'zeyvro_conn_ga4_property' => Configuration::get('ZEYVRO_CONN_GA4_PROPERTY_ID'),
+            'zeyvro_conn_gsc_sites' => $gscSites,
+            'zeyvro_conn_ga4_props' => $ga4Props,
+            'zeyvro_conn_gsc_auth_url' => $oauth->getAuthUrl('gsc'),
+            'zeyvro_conn_ga4_auth_url' => $oauth->getAuthUrl('ga4'),
+            'zeyvro_conn_ai_gemini_set' => !empty(Configuration::get('ZEYVRO_CONN_AI_GEMINI_KEY')),
+            'zeyvro_conn_ai_openai_set' => !empty(Configuration::get('ZEYVRO_CONN_AI_OPENAI_KEY')),
+            'zeyvro_conn_ai_claude_set' => !empty(Configuration::get('ZEYVRO_CONN_AI_CLAUDE_KEY')),
+            'zeyvro_conn_admin_link' => $this->context->link->getAdminLink('AdminZeyvroConnections'),
+            'zeyvro_conn_token' => Tools::getAdminTokenLite('AdminZeyvroConnections'),
         ]);
 
         $this->content = $this->context->smarty->fetch(
@@ -124,16 +119,17 @@ class AdminZeyvroConnectionsController extends ModuleAdminController
 
     private function saveOAuthCredentials(): void
     {
-        $clientId     = Tools::getValue('ZEYVRO_CONN_OAUTH_CLIENT_ID');
+        $clientId = Tools::getValue('ZEYVRO_CONN_OAUTH_CLIENT_ID');
         $clientSecret = Tools::getValue('ZEYVRO_CONN_OAUTH_CLIENT_SECRET');
 
         if (empty($clientId) || empty($clientSecret)) {
             $this->errors[] = $this->l('Client ID and Client Secret are required.');
+
             return;
         }
 
-        Configuration::updateValue('ZEYVRO_CONN_OAUTH_CLIENT_ID',     pSQL($clientId));
-        Configuration::updateValue('ZEYVRO_CONN_OAUTH_CLIENT_SECRET',  pSQL($clientSecret));
+        Configuration::updateValue('ZEYVRO_CONN_OAUTH_CLIENT_ID', pSQL($clientId));
+        Configuration::updateValue('ZEYVRO_CONN_OAUTH_CLIENT_SECRET', pSQL($clientSecret));
         $this->confirmations[] = $this->l('OAuth credentials saved.');
     }
 
@@ -173,12 +169,12 @@ class AdminZeyvroConnectionsController extends ModuleAdminController
     private function zvHandleAiTest(): void
     {
         $provider = Tools::getValue('provider');
-        $result   = $this->zvTestAiKey($provider);
+        $result = $this->zvTestAiKey($provider);
 
         // Responder con JSON para el JS (peticion AJAX)
         if ($this->ajax) {
             header('Content-Type: application/json');
-            die(json_encode($result));
+            exit(json_encode($result));
         }
 
         if ($result['valid']) {
@@ -192,8 +188,9 @@ class AdminZeyvroConnectionsController extends ModuleAdminController
      * Validacion minima de clave IA por proveedor.
      * Llama al endpoint de listado de modelos — sin generar contenido.
      *
-     * @param string $provider  'gemini' | 'openai' | 'claude'
-     * @return array  ['valid' => bool, 'message' => string]
+     * @param string $provider 'gemini' | 'openai' | 'claude'
+     *
+     * @return array ['valid' => bool, 'message' => string]
      */
     private function zvTestAiKey(string $provider): array
     {
@@ -219,7 +216,7 @@ class AdminZeyvroConnectionsController extends ModuleAdminController
         curl_setopt_array($ch, [
             CURLOPT_RETURNTRANSFER => true,
             CURLOPT_CONNECTTIMEOUT => 5,
-            CURLOPT_TIMEOUT        => 10,
+            CURLOPT_TIMEOUT => 10,
         ]);
         $resp = curl_exec($ch);
         $code = (int) curl_getinfo($ch, CURLINFO_HTTP_CODE);
@@ -229,7 +226,8 @@ class AdminZeyvroConnectionsController extends ModuleAdminController
             return ['valid' => true, 'message' => 'OK'];
         }
         $data = $resp ? json_decode($resp, true) : [];
-        $msg  = $data['error']['message'] ?? ('HTTP ' . $code);
+        $msg = $data['error']['message'] ?? ('HTTP ' . $code);
+
         return ['valid' => false, 'message' => $msg];
     }
 
@@ -243,8 +241,8 @@ class AdminZeyvroConnectionsController extends ModuleAdminController
         curl_setopt_array($ch, [
             CURLOPT_RETURNTRANSFER => true,
             CURLOPT_CONNECTTIMEOUT => 5,
-            CURLOPT_TIMEOUT        => 10,
-            CURLOPT_HTTPHEADER     => ['Authorization: Bearer ' . $key],
+            CURLOPT_TIMEOUT => 10,
+            CURLOPT_HTTPHEADER => ['Authorization: Bearer ' . $key],
         ]);
         $resp = curl_exec($ch);
         $code = (int) curl_getinfo($ch, CURLINFO_HTTP_CODE);
@@ -254,7 +252,8 @@ class AdminZeyvroConnectionsController extends ModuleAdminController
             return ['valid' => true, 'message' => 'OK'];
         }
         $data = $resp ? json_decode($resp, true) : [];
-        $msg  = $data['error']['message'] ?? ('HTTP ' . $code);
+        $msg = $data['error']['message'] ?? ('HTTP ' . $code);
+
         return ['valid' => false, 'message' => $msg];
     }
 
@@ -268,8 +267,8 @@ class AdminZeyvroConnectionsController extends ModuleAdminController
         curl_setopt_array($ch, [
             CURLOPT_RETURNTRANSFER => true,
             CURLOPT_CONNECTTIMEOUT => 5,
-            CURLOPT_TIMEOUT        => 10,
-            CURLOPT_HTTPHEADER     => [
+            CURLOPT_TIMEOUT => 10,
+            CURLOPT_HTTPHEADER => [
                 'x-api-key: ' . $key,
                 'anthropic-version: 2023-06-01',
             ],
@@ -282,7 +281,8 @@ class AdminZeyvroConnectionsController extends ModuleAdminController
             return ['valid' => true, 'message' => 'OK'];
         }
         $data = $resp ? json_decode($resp, true) : [];
-        $msg  = $data['error']['message'] ?? ('HTTP ' . $code);
+        $msg = $data['error']['message'] ?? ('HTTP ' . $code);
+
         return ['valid' => false, 'message' => $msg];
     }
 }

@@ -1,18 +1,6 @@
 <?php
 /**
- * ZeyvroOAuth — OAuth2 client for Google APIs (BYO model: client brings own credentials).
- *
- * Flow:
- * 1. Admin enters Client ID + Secret (from their Google Cloud Console project).
- * 2. Clicks "Connect with Google" — redirected to Google consent screen.
- * 3. Google redirects back to /module/zeyvro_connections/oauth?code=...
- * 4. Code exchanged for access_token + refresh_token.
- * 5. Tokens saved in Configuration — no further manual auth needed.
- *
- * Required Google APIs: Search Console API + Analytics Data API + Google Analytics Admin API.
- * Scopes: webmasters.readonly + analytics.readonly
- *
- * No Composer, no external libs — pure PHP cURL.
+ * Zeyvro PrestaShop Module
  *
  * @author    Zeyvro <admin@zeyvro.com>
  * @copyright 2026 Zeyvro
@@ -24,11 +12,11 @@ if (!defined('_PS_VERSION_')) {
 
 class ZeyvroOAuth
 {
-    const GOOGLE_AUTH_URL   = 'https://accounts.google.com/o/oauth2/v2/auth';
-    const GOOGLE_TOKEN_URL  = 'https://oauth2.googleapis.com/token';
-    const GOOGLE_REVOKE_URL = 'https://oauth2.googleapis.com/revoke';
+    public const GOOGLE_AUTH_URL = 'https://accounts.google.com/o/oauth2/v2/auth';
+    public const GOOGLE_TOKEN_URL = 'https://oauth2.googleapis.com/token';
+    public const GOOGLE_REVOKE_URL = 'https://oauth2.googleapis.com/revoke';
 
-    const SCOPES = [
+    public const SCOPES = [
         'gsc' => 'https://www.googleapis.com/auth/webmasters.readonly',
         'ga4' => 'https://www.googleapis.com/auth/analytics.readonly',
     ];
@@ -39,9 +27,9 @@ class ZeyvroOAuth
 
     public function __construct(?Context $context = null)
     {
-        $this->clientId     = (string) Configuration::get('ZEYVRO_CONN_OAUTH_CLIENT_ID');
+        $this->clientId = (string) Configuration::get('ZEYVRO_CONN_OAUTH_CLIENT_ID');
         $this->clientSecret = (string) Configuration::get('ZEYVRO_CONN_OAUTH_CLIENT_SECRET');
-        $this->context      = $context;
+        $this->context = $context;
     }
 
     /* =========================================================================
@@ -51,22 +39,24 @@ class ZeyvroOAuth
     /**
      * Genera la URL de autorizacion Google para el servicio indicado.
      *
-     * @param string $service  'gsc' | 'ga4'
-     * @return string  URL a la que redirigir al admin
+     * @param string $service 'gsc' | 'ga4'
+     *
+     * @return string URL a la que redirigir al admin
      */
     public function getAuthUrl(string $service): string
     {
-        $state  = $this->generateState($service);
+        $state = $this->generateState($service);
         $params = [
-            'client_id'              => $this->clientId,
-            'redirect_uri'           => $this->getCallbackUrl(),
-            'response_type'          => 'code',
-            'scope'                  => self::SCOPES[$service] ?? self::SCOPES['gsc'],
-            'access_type'            => 'offline',
-            'prompt'                 => 'consent',
-            'state'                  => $state,
+            'client_id' => $this->clientId,
+            'redirect_uri' => $this->getCallbackUrl(),
+            'response_type' => 'code',
+            'scope' => self::SCOPES[$service] ?? self::SCOPES['gsc'],
+            'access_type' => 'offline',
+            'prompt' => 'consent',
+            'state' => $state,
             'include_granted_scopes' => 'false',
         ];
+
         return self::GOOGLE_AUTH_URL . '?' . http_build_query($params);
     }
 
@@ -77,11 +67,11 @@ class ZeyvroOAuth
     /**
      * Procesa el callback de Google (?code=...).
      *
-     * @return array  ['success' => bool, 'service' => 'gsc'|'ga4', 'error' => string]
+     * @return array ['success' => bool, 'service' => 'gsc'|'ga4', 'error' => string]
      */
     public function handleCallback(): array
     {
-        $code  = Tools::getValue('code');
+        $code = Tools::getValue('code');
         $state = Tools::getValue('state');
         $error = Tools::getValue('error');
 
@@ -101,7 +91,7 @@ class ZeyvroOAuth
         if (isset($tokenData['error'])) {
             return [
                 'success' => false,
-                'error'   => 'Token error: ' . ($tokenData['error_description'] ?? $tokenData['error']),
+                'error' => 'Token error: ' . ($tokenData['error_description'] ?? $tokenData['error']),
             ];
         }
         if (empty($tokenData['access_token'])) {
@@ -109,6 +99,7 @@ class ZeyvroOAuth
         }
 
         $this->saveTokens($service, $tokenData);
+
         return ['success' => true, 'service' => $service];
     }
 
@@ -120,15 +111,16 @@ class ZeyvroOAuth
      * Devuelve un access_token valido para el servicio dado.
      * Renueva automaticamente usando refresh_token si ha expirado.
      *
-     * @param string $service  'gsc' | 'ga4'
+     * @param string $service 'gsc' | 'ga4'
+     *
      * @return string|false
      */
     public static function getValidToken(string $service)
     {
-        $prefix       = 'ZEYVRO_CONN_' . strtoupper($service);
-        $accessToken  = (string) Configuration::get($prefix . '_ACCESS_TOKEN');
+        $prefix = 'ZEYVRO_CONN_' . strtoupper($service);
+        $accessToken = (string) Configuration::get($prefix . '_ACCESS_TOKEN');
         $refreshToken = (string) Configuration::get($prefix . '_REFRESH_TOKEN');
-        $expiry       = (int) Configuration::get($prefix . '_TOKEN_EXPIRY');
+        $expiry = (int) Configuration::get($prefix . '_TOKEN_EXPIRY');
 
         if (!$accessToken && !$refreshToken) {
             return false;
@@ -142,16 +134,18 @@ class ZeyvroOAuth
             return false;
         }
 
-        $oauth        = new self();
+        $oauth = new self();
         $newTokenData = $oauth->refreshAccessToken($refreshToken);
 
         if (empty($newTokenData['access_token'])) {
             self::revokeTokens($service);
+
             return false;
         }
 
         $newTokenData['refresh_token'] = $refreshToken;
         $oauth->saveTokens($service, $newTokenData);
+
         return $newTokenData['access_token'];
     }
 
@@ -162,13 +156,14 @@ class ZeyvroOAuth
     public static function isConnected(string $service): bool
     {
         $refresh = Configuration::get('ZEYVRO_CONN_' . strtoupper($service) . '_REFRESH_TOKEN');
+
         return !empty($refresh);
     }
 
     public static function revokeTokens(string $service): void
     {
         $prefix = 'ZEYVRO_CONN_' . strtoupper($service);
-        $token  = Configuration::get($prefix . '_ACCESS_TOKEN')
+        $token = Configuration::get($prefix . '_ACCESS_TOKEN')
                ?: Configuration::get($prefix . '_REFRESH_TOKEN');
 
         if ($token) {
@@ -176,15 +171,15 @@ class ZeyvroOAuth
             curl_setopt_array($ch, [
                 CURLOPT_RETURNTRANSFER => true,
                 CURLOPT_CONNECTTIMEOUT => 5,
-                CURLOPT_TIMEOUT        => 10,
+                CURLOPT_TIMEOUT => 10,
             ]);
             curl_exec($ch);
             curl_close($ch);
         }
 
-        Configuration::updateValue($prefix . '_ACCESS_TOKEN',  '');
+        Configuration::updateValue($prefix . '_ACCESS_TOKEN', '');
         Configuration::updateValue($prefix . '_REFRESH_TOKEN', '');
-        Configuration::updateValue($prefix . '_TOKEN_EXPIRY',  '');
+        Configuration::updateValue($prefix . '_TOKEN_EXPIRY', '');
     }
 
     /**
@@ -199,6 +194,7 @@ class ZeyvroOAuth
             return rtrim($override, '/');
         }
         $shopUrl = $this->context ? rtrim($this->context->shop->getBaseURL(true), '/') : '';
+
         return $shopUrl . '/module/zeyvro_connections/oauth';
     }
 
@@ -209,12 +205,13 @@ class ZeyvroOAuth
     private function exchangeCode(string $code): array
     {
         $postData = http_build_query([
-            'code'          => $code,
-            'client_id'     => $this->clientId,
+            'code' => $code,
+            'client_id' => $this->clientId,
             'client_secret' => $this->clientSecret,
-            'redirect_uri'  => $this->getCallbackUrl(),
-            'grant_type'    => 'authorization_code',
+            'redirect_uri' => $this->getCallbackUrl(),
+            'grant_type' => 'authorization_code',
         ]);
+
         return $this->postToGoogle(self::GOOGLE_TOKEN_URL, $postData);
     }
 
@@ -222,10 +219,11 @@ class ZeyvroOAuth
     {
         $postData = http_build_query([
             'refresh_token' => $refreshToken,
-            'client_id'     => $this->clientId,
+            'client_id' => $this->clientId,
             'client_secret' => $this->clientSecret,
-            'grant_type'    => 'refresh_token',
+            'grant_type' => 'refresh_token',
         ]);
+
         return $this->postToGoogle(self::GOOGLE_TOKEN_URL, $postData);
     }
 
@@ -243,17 +241,18 @@ class ZeyvroOAuth
     private function generateState(string $service): string
     {
         $random = bin2hex(random_bytes(16));
-        $state  = $service . ':' . $random;
+        $state = $service . ':' . $random;
         if ($this->context) {
             $this->context->cookie->__set('zeyvro_conn_oauth_state', $state);
             $this->context->cookie->write();
         }
+
         return base64_encode($state);
     }
 
     private function validateState(string $stateParam)
     {
-        $decoded    = (string) base64_decode($stateParam);
+        $decoded = (string) base64_decode($stateParam);
         $savedState = $this->context ? (string) $this->context->cookie->zeyvro_conn_oauth_state : '';
 
         if ($decoded !== $savedState) {
@@ -263,6 +262,7 @@ class ZeyvroOAuth
         }
 
         [$service] = explode(':', $decoded);
+
         return in_array($service, ['gsc', 'ga4'], true) ? $service : false;
     }
 
@@ -270,21 +270,22 @@ class ZeyvroOAuth
     {
         $ch = curl_init($url);
         curl_setopt_array($ch, [
-            CURLOPT_POST           => true,
-            CURLOPT_POSTFIELDS     => $postData,
+            CURLOPT_POST => true,
+            CURLOPT_POSTFIELDS => $postData,
             CURLOPT_RETURNTRANSFER => true,
             CURLOPT_CONNECTTIMEOUT => 5,
-            CURLOPT_TIMEOUT        => 30,
-            CURLOPT_HTTPHEADER     => ['Content-Type: application/x-www-form-urlencoded'],
+            CURLOPT_TIMEOUT => 30,
+            CURLOPT_HTTPHEADER => ['Content-Type: application/x-www-form-urlencoded'],
             CURLOPT_SSL_VERIFYPEER => true,
         ]);
         $response = curl_exec($ch);
-        $curlErr  = curl_error($ch);
+        $curlErr = curl_error($ch);
         curl_close($ch);
 
         if ($curlErr) {
             return ['error' => 'curl_error', 'error_description' => $curlErr];
         }
+
         return json_decode($response, true) ?: ['error' => 'parse_error'];
     }
 }
