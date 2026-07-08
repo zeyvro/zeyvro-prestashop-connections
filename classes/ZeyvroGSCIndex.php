@@ -80,8 +80,8 @@ class ZeyvroGSCIndex
      * Resultado cacheado: el estado de indexado no cambia minuto a minuto.
      *
      * @return array|false ['url','verdict','coverageState','indexingState',
-     *                       'robotsTxtState','pageFetchState','lastCrawlTime',
-     *                       'googleCanonical','userCanonical','sitemap','referringUrls','crawledAs']
+     *                     'robotsTxtState','pageFetchState','lastCrawlTime',
+     *                     'googleCanonical','userCanonical','sitemap','referringUrls','crawledAs']
      */
     public function inspectUrl(string $url)
     {

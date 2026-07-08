@@ -18,7 +18,7 @@ if (!defined('_PS_VERSION_')) {
  */
 class ZeyvroCache
 {
-    const TABLE = _DB_PREFIX_ . 'zeyvro_connections_cache';
+    public const TABLE = _DB_PREFIX_ . 'zeyvro_connections_cache';
 
     /* =========================================================================
      * INSTALACION / DESINSTALACION
@@ -131,9 +131,9 @@ class ZeyvroCache
      * Si hay HIT devuelve el valor cacheado; si hay MISS ejecuta $callback,
      * cachea el resultado (si no es false/null) y lo devuelve.
      *
-     * @param string   $key      Clave unica de cache
+     * @param string $key Clave unica de cache
      * @param callable $callback Funcion sin argumentos que devuelve el dato a cachear
-     * @param int      $ttl      Segundos de validez (0 = usar ZEYVRO_CONN_CACHE_TTL)
+     * @param int $ttl Segundos de validez (0 = usar ZEYVRO_CONN_CACHE_TTL)
      *
      * @return mixed
      */
