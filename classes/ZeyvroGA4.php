@@ -11,6 +11,7 @@ if (!defined('_PS_VERSION_')) {
 }
 
 require_once dirname(__FILE__) . '/ZeyvroOAuth.php';
+require_once dirname(__FILE__) . '/ZeyvroCache.php';
 
 class ZeyvroGA4
 {
@@ -114,48 +115,54 @@ class ZeyvroGA4
             return false;
         }
 
-        $body = [
-            'dateRanges' => [['startDate' => $startDate, 'endDate' => $endDate]],
-            'dimensions' => $dimensions,
-            'metrics' => $metrics,
-            'limit' => $limit,
-        ];
-        if (!empty($filters)) {
-            $body['dimensionFilter'] = $filters;
-        }
-        if (!empty($orderBys)) {
-            $body['orderBys'] = $orderBys;
-        }
+        $cacheKey = 'ga4_report_' . md5(serialize([
+            $this->propertyId, $dimensions, $metrics, $startDate, $endDate, $filters, $limit, $orderBys,
+        ]));
 
-        $url = self::API_BASE . $this->propertyId . ':runReport';
-        $response = $this->apiPost($url, $body);
-
-        if (!$response || isset($response['error'])) {
-            $this->lastError = 'GA4 API error: ' . ($response['error']['message'] ?? 'Unknown');
-
-            return false;
-        }
-
-        $dimHeaders = array_column($dimensions, 'name');
-        $metricHeaders = array_column($metrics, 'name');
-        $result = [];
-
-        foreach ($response['rows'] ?? [] as $row) {
-            $entry = [];
-            foreach ($row['dimensionValues'] ?? [] as $i => $dv) {
-                $entry[$dimHeaders[$i] ?? 'dim' . $i] = $dv['value'] ?? '';
+        return ZeyvroCache::remember($cacheKey, function () use ($dimensions, $metrics, $startDate, $endDate, $filters, $limit, $orderBys) {
+            $body = [
+                'dateRanges' => [['startDate' => $startDate, 'endDate' => $endDate]],
+                'dimensions' => $dimensions,
+                'metrics' => $metrics,
+                'limit' => $limit,
+            ];
+            if (!empty($filters)) {
+                $body['dimensionFilter'] = $filters;
             }
-            foreach ($row['metricValues'] ?? [] as $i => $mv) {
-                $val = $mv['value'] ?? 0;
-                $key = $metricHeaders[$i] ?? 'metric' . $i;
-                $entry[$key] = is_numeric($val)
-                    ? (strpos((string) $val, '.') !== false ? round((float) $val, 4) : (int) $val)
-                    : $val;
+            if (!empty($orderBys)) {
+                $body['orderBys'] = $orderBys;
             }
-            $result[] = $entry;
-        }
 
-        return $result;
+            $url = self::API_BASE . $this->propertyId . ':runReport';
+            $response = $this->apiPost($url, $body);
+
+            if (!$response || isset($response['error'])) {
+                $this->lastError = 'GA4 API error: ' . ($response['error']['message'] ?? 'Unknown');
+
+                return false;
+            }
+
+            $dimHeaders = array_column($dimensions, 'name');
+            $metricHeaders = array_column($metrics, 'name');
+            $result = [];
+
+            foreach ($response['rows'] ?? [] as $row) {
+                $entry = [];
+                foreach ($row['dimensionValues'] ?? [] as $i => $dv) {
+                    $entry[$dimHeaders[$i] ?? 'dim' . $i] = $dv['value'] ?? '';
+                }
+                foreach ($row['metricValues'] ?? [] as $i => $mv) {
+                    $val = $mv['value'] ?? 0;
+                    $key = $metricHeaders[$i] ?? 'metric' . $i;
+                    $entry[$key] = is_numeric($val)
+                        ? (strpos((string) $val, '.') !== false ? round((float) $val, 4) : (int) $val)
+                        : $val;
+                }
+                $result[] = $entry;
+            }
+
+            return $result;
+        });
     }
 
     public function getTopPages(string $start, string $end, int $limit = 200, string $pathContains = '')

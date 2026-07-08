@@ -11,6 +11,7 @@ if (!defined('_PS_VERSION_')) {
 }
 
 require_once dirname(__FILE__) . '/ZeyvroOAuth.php';
+require_once dirname(__FILE__) . '/ZeyvroCache.php';
 
 class ZeyvroGSC
 {
@@ -103,52 +104,58 @@ class ZeyvroGSC
             return false;
         }
 
-        $body = [
-            'startDate' => $startDate,
-            'endDate' => $endDate,
-            'dimensions' => $dimensions,
-            'rowLimit' => $rowLimit,
-            'startRow' => 0,
-        ];
+        $cacheKey = 'gsc_search_' . md5(serialize([
+            $this->siteUrl, $startDate, $endDate, $dimensions, $rowLimit, $filters,
+        ]));
 
-        if (!empty($filters)) {
-            $body['dimensionFilterGroups'] = [[
-                'groupType' => 'and',
-                'filters' => array_map(function ($f) {
-                    return [
-                        'dimension' => $f['dimension'],
-                        'operator' => $f['operator'],
-                        'expression' => $f['expression'],
-                    ];
-                }, $filters),
-            ]];
-        }
-
-        $url = self::API_BASE . urlencode($this->siteUrl) . '/searchAnalytics/query';
-        $response = $this->apiPost($url, $body);
-
-        if (!$response || isset($response['error'])) {
-            $this->lastError = 'GSC API error: ' . ($response['error']['message'] ?? 'Unknown');
-
-            return false;
-        }
-
-        $result = [];
-        foreach ($response['rows'] ?? [] as $row) {
-            $entry = [
-                'keys' => $row['keys'],
-                'clicks' => (int) $row['clicks'],
-                'impressions' => (int) $row['impressions'],
-                'ctr' => round((float) $row['ctr'] * 100, 2),
-                'position' => round((float) $row['position'], 1),
+        return ZeyvroCache::remember($cacheKey, function () use ($startDate, $endDate, $dimensions, $rowLimit, $filters) {
+            $body = [
+                'startDate' => $startDate,
+                'endDate' => $endDate,
+                'dimensions' => $dimensions,
+                'rowLimit' => $rowLimit,
+                'startRow' => 0,
             ];
-            foreach ($dimensions as $i => $dim) {
-                $entry[$dim] = $row['keys'][$i] ?? '';
-            }
-            $result[] = $entry;
-        }
 
-        return $result;
+            if (!empty($filters)) {
+                $body['dimensionFilterGroups'] = [[
+                    'groupType' => 'and',
+                    'filters' => array_map(function ($f) {
+                        return [
+                            'dimension' => $f['dimension'],
+                            'operator' => $f['operator'],
+                            'expression' => $f['expression'],
+                        ];
+                    }, $filters),
+                ]];
+            }
+
+            $url = self::API_BASE . urlencode($this->siteUrl) . '/searchAnalytics/query';
+            $response = $this->apiPost($url, $body);
+
+            if (!$response || isset($response['error'])) {
+                $this->lastError = 'GSC API error: ' . ($response['error']['message'] ?? 'Unknown');
+
+                return false;
+            }
+
+            $result = [];
+            foreach ($response['rows'] ?? [] as $row) {
+                $entry = [
+                    'keys' => $row['keys'],
+                    'clicks' => (int) $row['clicks'],
+                    'impressions' => (int) $row['impressions'],
+                    'ctr' => round((float) $row['ctr'] * 100, 2),
+                    'position' => round((float) $row['position'], 1),
+                ];
+                foreach ($dimensions as $i => $dim) {
+                    $entry[$dim] = $row['keys'][$i] ?? '';
+                }
+                $result[] = $entry;
+            }
+
+            return $result;
+        });
     }
 
     public function getTopKeywords(string $start, string $end, int $limit = 100, array $urlFilter = [])

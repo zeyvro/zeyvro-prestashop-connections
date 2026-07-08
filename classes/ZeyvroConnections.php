@@ -22,8 +22,18 @@ class ZeyvroConnections
         return Zeyvro_connections::getGA4();
     }
 
+    public static function getGSCIndex(): ?ZeyvroGSCIndex
+    {
+        return Zeyvro_connections::getGSCIndex();
+    }
+
     public static function getAI(string $provider): string
     {
         return Zeyvro_connections::getAI($provider);
+    }
+
+    public static function getLlmClient(string $provider): ?LlmProviderInterface
+    {
+        return Zeyvro_connections::getLlmClient($provider);
     }
 }

@@ -11,9 +11,15 @@ if (!defined('_PS_VERSION_')) {
 }
 
 require_once dirname(__FILE__) . '/classes/ZeyvroModuleTrait.php';
+require_once dirname(__FILE__) . '/classes/ZeyvroCache.php';
 require_once dirname(__FILE__) . '/classes/ZeyvroOAuth.php';
 require_once dirname(__FILE__) . '/classes/ZeyvroGSC.php';
+require_once dirname(__FILE__) . '/classes/ZeyvroGSCIndex.php';
 require_once dirname(__FILE__) . '/classes/ZeyvroGA4.php';
+require_once dirname(__FILE__) . '/classes/LlmProviderInterface.php';
+require_once dirname(__FILE__) . '/classes/LlmGeminiProvider.php';
+require_once dirname(__FILE__) . '/classes/LlmOpenAiProvider.php';
+require_once dirname(__FILE__) . '/classes/LlmClaudeProvider.php';
 require_once dirname(__FILE__) . '/classes/ZeyvroConnections.php';
 
 class Zeyvro_connections extends Module
@@ -33,7 +39,7 @@ class Zeyvro_connections extends Module
     {
         $this->name = 'zeyvro_connections';
         $this->tab = 'analytics_stats';
-        $this->version = '1.1.7';
+        $this->version = '1.2.0';
         $this->author = 'Zeyvro';
         $this->need_instance = 0;
         $this->bootstrap = true;
@@ -62,13 +68,16 @@ class Zeyvro_connections extends Module
             && $this->registerHook('displayDashboardTop')
             && $this->installModuleGroups()
             && $this->installBase()
-            && $this->installConfig();
+            && $this->installConfig()
+            && ZeyvroCache::installSql();
     }
 
     public function uninstall(): bool
     {
         // PRESERVATIVO: tokens y claves sobreviven al uninstall.
-        // Limpieza completa manual: ver sql/uninstall.sql.
+        // La cache (datos transitorios, no credenciales) SI se limpia.
+        // Limpieza completa manual de config keys: ver sql/uninstall.sql.
+        ZeyvroCache::uninstallSql();
         $this->uninstallBase();
         $this->unregisterHook('displayDashboardTop');
 
@@ -155,8 +164,10 @@ class Zeyvro_connections extends Module
      *   if (Module::isInstalled('zeyvro_connections')) {
      *       require_once _PS_MODULE_DIR_ . 'zeyvro_connections/zeyvro_connections.php';
      *       $gsc = ZeyvroConnections::getGSC();  // ZeyvroGSC|null
+     *       $gscIndex = ZeyvroConnections::getGSCIndex();  // ZeyvroGSCIndex|null
      *       $ga4 = ZeyvroConnections::getGA4();  // ZeyvroGA4|null
      *       $key = ZeyvroConnections::getAI('gemini');  // string
+     *       $llm = ZeyvroConnections::getLlmClient('gemini');  // LlmProviderInterface|null
      *   }
      * ======================================================================= */
 
@@ -176,6 +187,27 @@ class Zeyvro_connections extends Module
             }
             $gsc = new ZeyvroGSC();
             $instance = $gsc->isConnected() ? $gsc : false;
+        }
+
+        return $instance ?: null;
+    }
+
+    /**
+     * Devuelve ZeyvroGSCIndex (URL Inspection API) listo para usar, o null si GSC no conectado.
+     */
+    public static function getGSCIndex(): ?ZeyvroGSCIndex
+    {
+        static $instance = null;
+        if ($instance === null) {
+            $dir = dirname(__FILE__);
+            if (!class_exists('ZeyvroOAuth', false)) {
+                require_once $dir . '/classes/ZeyvroOAuth.php';
+            }
+            if (!class_exists('ZeyvroGSCIndex', false)) {
+                require_once $dir . '/classes/ZeyvroGSCIndex.php';
+            }
+            $gscIndex = new ZeyvroGSCIndex();
+            $instance = $gscIndex->isConnected() ? $gscIndex : false;
         }
 
         return $instance ?: null;
@@ -217,6 +249,38 @@ class Zeyvro_connections extends Module
         $configKey = $map[$provider] ?? null;
 
         return $configKey ? (string) Configuration::get($configKey) : '';
+    }
+
+    /**
+     * Devuelve un cliente LLM listo para usar (prompt+contexto -> texto), o null
+     * si el proveedor no tiene clave configurada. NO toca getAI() existente.
+     *
+     * @param string $provider 'gemini' | 'openai' | 'claude'
+     */
+    public static function getLlmClient(string $provider): ?LlmProviderInterface
+    {
+        $dir = dirname(__FILE__);
+        $classes = [
+            'gemini' => 'LlmGeminiProvider',
+            'openai' => 'LlmOpenAiProvider',
+            'claude' => 'LlmClaudeProvider',
+        ];
+        $className = $classes[$provider] ?? null;
+        if (!$className) {
+            return null;
+        }
+
+        if (!class_exists('LlmProviderInterface', false)) {
+            require_once $dir . '/classes/LlmProviderInterface.php';
+        }
+        if (!class_exists($className, false)) {
+            require_once $dir . '/classes/' . $className . '.php';
+        }
+
+        $key = self::getAI($provider);
+        $client = new $className($key);
+
+        return $client->isConfigured() ? $client : null;
     }
 
     /* =========================================================================

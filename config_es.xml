@@ -2,8 +2,8 @@
 <module>
     <name>zeyvro_connections</name>
     <displayName><![CDATA[Zeyvro Connections]]></displayName>
-    <version><![CDATA[1.1.7]]></version>
-    <description><![CDATA[Hub de conexiones Zeyvro: OAuth Google (GSC + GA4), claves IA (Gemini/OpenAI/Claude). Contrato público para módulos Zeyvro de pago.]]></description>
+    <version><![CDATA[1.2.0]]></version>
+    <description><![CDATA[Hub de conexiones Zeyvro: OAuth Google (GSC + GA4 + URL Inspection), caché genérica, interfaz multi-LLM (Gemini/OpenAI/Claude). Contrato público para módulos Zeyvro de pago.]]></description>
     <author><![CDATA[Zeyvro]]></author>
     <tab><![CDATA[administration]]></tab>
     <confirmUninstall><![CDATA[¿Desinstalar Zeyvro Connections? Los tokens y configuraciones se conservarán.]]></confirmUninstall>
