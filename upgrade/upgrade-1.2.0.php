@@ -27,7 +27,11 @@ function upgrade_module_1_2_0(Module $module): bool
         return false;
     }
 
-    $module->clearAllCaches();
+    if (function_exists('opcache_reset')) {
+        @opcache_reset();
+    }
+    @Tools::clearSmartyCache();
+    @Media::clearCache();
 
     return true;
 }
