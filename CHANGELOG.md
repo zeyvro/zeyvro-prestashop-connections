@@ -5,6 +5,46 @@ Format: [Keep a Changelog](https://keepachangelog.com/en/1.0.0/) · [Semantic Ve
 
 ---
 
+## [1.2.0] — 2026-07-08
+
+Base de la familia Search Intelligence (FARO, Monitor de Rendimiento SEO, Auditor
+AI-readiness). Se construye primero, sola, antes de tocar ningún módulo hijo.
+
+### Added
+
+- **`classes/ZeyvroGSCIndex.php`** — cliente de la URL Inspection API de Google
+  Search Console (`urlInspection.index:inspect`). Google no expone una "Index
+  Coverage API" pública (el informe "Cobertura del índice" de la UI de GSC no
+  tiene endpoint propio); esta clase inspecciona una URL o un lote de URLs y
+  tabula por `verdict`/`coverageState` como aproximación de "cobertura". Reutiliza
+  el token `gsc` existente (`webmasters.readonly`) — **no hizo falta ampliar
+  scope ni reconectar** clientes ya conectados.
+- **`classes/ZeyvroCache.php`** — caché genérica en BD con TTL (patrón
+  `get`/`set`/`delete`/`flush`/`cleanup`/`remember`, tabla propia
+  `zeyvro_connections_cache`, TTL configurable vía `ZEYVRO_CONN_CACHE_TTL`).
+  Aplicada a `ZeyvroGSC::getSearchAnalytics`, `ZeyvroGSCIndex::inspectUrl` y
+  `ZeyvroGA4::runReport` (ninguna de las tres cacheaba nada hasta ahora).
+- **`LlmProviderInterface`** + `LlmGeminiProvider` / `LlmOpenAiProvider` /
+  `LlmClaudeProvider` — interfaz unificada `complete(prompt, context)` sobre
+  las claves IA ya guardadas, mismo estilo curl directo (sin SDK/Composer) que
+  el resto del módulo. Expuesta vía **`ZeyvroConnections::getLlmClient($provider)`**,
+  método nuevo — `getAI($provider)` (solo lectura de clave) no se ha tocado.
+- **`ZeyvroConnections::getGSCIndex()`** — nuevo método del contrato público,
+  mismo patrón que `getGSC()`/`getGA4()`.
+- **`_shared/zvTabSwitcher.js`** — helper de pestañas compartido (patrón `zcTab`
+  de `zeyvro_checkout`, genérico y auto-descubierto por convención de ID en vez
+  de un array de claves fijo). Copiado verbatim a `views/js/zvTabSwitcher.js`
+  de este módulo; documentado en `CLAUDE.md` cómo deben copiarlo los módulos hijos.
+- `upgrade/upgrade-1.2.0.php` — crea la tabla de caché para instalaciones ya
+  existentes (idempotente).
+
+### Changed
+
+- Nada de lo existente cambia de comportamiento: OAuth, uninstall preservativo
+  (tokens y claves IA sobreviven) y `getAI()`/`getGSC()`/`getGA4()` intactos.
+  La caché nueva es datos transitorios (sí se limpia en `uninstall()`, a
+  diferencia de tokens/claves).
+
 ## [1.1.7] — 2026-07-06
 
 ### Changed

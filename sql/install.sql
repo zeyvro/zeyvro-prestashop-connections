@@ -1,5 +1,8 @@
 -- zeyvro_connections — install.sql
--- No custom tables required: all data stored in ps_configuration.
+-- No SQL statements executed automatically here.
+-- Table `PREFIX_zeyvro_connections_cache` (generic API response cache, TTL-based)
+-- is created explicitly by ZeyvroCache::installSql(), called from install()
+-- and from upgrade/upgrade-1.2.0.php for already-installed shops.
 -- Config keys used (prefix ZEYVRO_CONN_*):
 --   ZEYVRO_CONN_OAUTH_CLIENT_ID
 --   ZEYVRO_CONN_OAUTH_CLIENT_SECRET
