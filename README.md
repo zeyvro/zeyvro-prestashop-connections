@@ -114,7 +114,7 @@ MIT — ver [LICENSE](LICENSE)
 
 ### Tablas de base de datos
 
-- ``zeyvro_connections_cache` - cache de respuestas de las APIs`
+- `zeyvro_connections_cache` - cache de respuestas de las APIs
 
 ### Compatibilidad, licencia y motor de licencia
 
