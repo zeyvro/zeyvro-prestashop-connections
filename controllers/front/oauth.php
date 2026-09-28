@@ -34,13 +34,18 @@ class Zeyvro_connectionsOauthModuleFrontController extends ModuleFrontController
 
     public function initContent()
     {
-        // Load employee from admin cookie so getAdminTokenLite works correctly.
-        if (!isset($this->context->employee) || !$this->context->employee->id) {
-            $cookie = new Cookie('psAdmin', '', null, null, null, true);
-            if ($cookie->id_employee) {
-                $this->context->employee = new Employee((int) $cookie->id_employee);
-            }
+        // Solo para un empleado con sesion viva en el Back Office: el state OAuth vive en su
+        // cookie y la URL del Back Office no se ensena a nadie mas.
+        $adminCookie = new Cookie('psAdmin', '', null, null, null, true);
+        $idEmployee = (int) $adminCookie->id_employee;
+        $sessionAlive = $idEmployee > 0
+            && (!method_exists($adminCookie, 'isSessionAlive') || $adminCookie->isSessionAlive());
+        if (!$sessionAlive) {
+            http_response_code(403);
+            header('Content-Type: text/plain; charset=utf-8');
+            exit($this->module->l('This page is only available to a shop administrator logged in to the back office.', 'oauth'));
         }
+        $this->context->employee = new Employee($idEmployee);
 
         $adminDir = (string) Configuration::get('ZEYVRO_CONN_ADMIN_DIR') ?: 'admin';
         $shopBaseUrl = rtrim($this->context->shop->getBaseURL(true), '/');
@@ -59,7 +64,7 @@ class Zeyvro_connectionsOauthModuleFrontController extends ModuleFrontController
         }
 
         $oauth = new ZeyvroOAuth($this->context);
-        $result = $oauth->handleCallback();
+        $result = $oauth->handleCallback($adminCookie);
 
         if ($result['success']) {
             $service = $result['service'];

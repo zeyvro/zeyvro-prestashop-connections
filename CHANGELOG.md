@@ -5,6 +5,28 @@ Format: [Keep a Changelog](https://keepachangelog.com/en/1.0.0/) · [Semantic Ve
 
 ---
 
+## [1.2.2] — 2026-09-28
+
+### Corregido (ES)
+- **Seguridad: conexión con Google ligada a tu sesión.** El valor `state` que acompaña al retorno de Google se genera al azar para cada servicio (GSC y GA4), se guarda en la cookie del Back Office del empleado y se compara exacto (`hash_equals`). Si falta o no coincide, el retorno se rechaza y los tokens guardados no se tocan. Antes bastaba un `state` con la forma correcta, así que otra persona podía conectar su propia cuenta de Google a tu tienda.
+- **Seguridad: el retorno de Google ya no revela la carpeta del Back Office.** Sin sesión de empleado, `/module/zeyvro_connections/oauth` responde 403 con un mensaje genérico, sin redirigir al Back Office.
+- **Un fallo al renovar el token ya no desconecta GSC/GA4.** Sin red, con un error del servidor de Google o con una respuesta ilegible, los tokens se conservan y el fallo se anota en el log de PrestaShop. Solo se borran si Google responde `invalid_grant` (token revocado o caducado).
+- **Client Secret vacío = se conserva el guardado**, como indica el campo. Antes daba el error «Client ID y Client Secret obligatorios».
+- **Traducción al español** de los 10 mensajes del panel que salían en inglés (guardar, desconectar, conectado, probar clave).
+- **Compatibilidad anunciada: PrestaShop 8.0.0 a 9.1.3**, la versión más alta probada (antes 9.99.99).
+- `upgrade/upgrade-1.2.2.php`: sin cambios de esquema ni de configuración. Invalida en OPcache solo los `.php` del módulo y limpia su caché. Idempotente.
+- Tras actualizar, si tenías abierta la página del módulo, recárgala antes de pulsar «Conectar»: el enlace viejo ya no vale.
+
+### Fixed (EN)
+- **Security: the Google connection is bound to your session.** The `state` value sent back by Google is random per service (GSC and GA4), stored in the employee's Back Office cookie and compared exactly (`hash_equals`). If it is missing or does not match, the callback is rejected and the stored tokens are left untouched. Before, any `state` with the right shape was accepted, so someone else could connect their own Google account to your shop.
+- **Security: the Google callback no longer reveals the Back Office folder.** Without an employee session, `/module/zeyvro_connections/oauth` answers 403 with a generic message and does not redirect to the Back Office.
+- **A failed token refresh no longer disconnects GSC/GA4.** With no network, a Google server error or an unreadable answer, the tokens are kept and the failure is written to the PrestaShop log. They are only cleared when Google answers `invalid_grant` (token revoked or expired).
+- **An empty Client Secret keeps the stored one**, as the field says. Before, it failed with "Client ID and Client Secret are required".
+- **Spanish translation** of the 10 panel messages that were shown in English (save, disconnect, connected, test key).
+- **Announced compatibility: PrestaShop 8.0.0 to 9.1.3**, the highest version tested (was 9.99.99).
+- `upgrade/upgrade-1.2.2.php`: no schema or configuration change. It invalidates only the module's own `.php` files in OPcache and clears its cache. Idempotent.
+- After upgrading, if the module page was open, reload it before clicking "Connect": the old link is no longer valid.
+
 ## [1.2.1] — 2026-09-12
 
 ### Corregido (ES)

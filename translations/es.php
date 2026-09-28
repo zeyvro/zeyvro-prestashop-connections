@@ -14,6 +14,19 @@ $_MODULE['<{zeyvro_connections}prestashop>zeyvro_connections_10feb447799cb065b63
 $_MODULE['<{zeyvro_connections}prestashop>zeyvro_connections_18cc0b3341f82f3460103db8db2ce595'] = 'Hub de OAuth de Google (GSC/GA4) y gestor de claves de IA para los módulos Zeyvro.';
 $_MODULE['<{zeyvro_connections}prestashop>zeyvro_connections_3b51c23534f3d799674d1790612bc8ee'] = '¿Seguro? Los tokens y las claves NO se borrarán.';
 
+// source: AdminZeyvroConnectionsController (l() del modulo) y oauth
+$_MODULE['<{zeyvro_connections}prestashop>zeyvro_connections_913f6de259ee7ed29434ca3cb10d156f'] = 'Google Search Console desconectado.';
+$_MODULE['<{zeyvro_connections}prestashop>zeyvro_connections_fc5c95e9325541f8ff78437d7083bec0'] = 'Google Analytics GA4 desconectado.';
+$_MODULE['<{zeyvro_connections}prestashop>zeyvro_connections_aaa266748cc42ad4e752e2b6465357fa'] = 'Conectado correctamente:';
+$_MODULE['<{zeyvro_connections}prestashop>zeyvro_connections_c1a40dbf6937f8f6dd89319f9bf9a1b7'] = 'El Client ID y el Client Secret son obligatorios.';
+$_MODULE['<{zeyvro_connections}prestashop>zeyvro_connections_bc3f23ce26e4fba2e0de9ea250dada2e'] = 'Credenciales OAuth guardadas.';
+$_MODULE['<{zeyvro_connections}prestashop>zeyvro_connections_d2b4736fdb6296f44a9d3664d94cedbe'] = 'URL del sitio de GSC guardada.';
+$_MODULE['<{zeyvro_connections}prestashop>zeyvro_connections_6a985a956c915341cd854ccb9e42a981'] = 'Propiedad de GA4 guardada.';
+$_MODULE['<{zeyvro_connections}prestashop>zeyvro_connections_1be12f64466215f3ffb2a7879ec57ee8'] = 'Claves de IA guardadas.';
+$_MODULE['<{zeyvro_connections}prestashop>zeyvro_connections_783413d18ddb5cb2492179bf2acfd7cf'] = 'La clave API es válida:';
+$_MODULE['<{zeyvro_connections}prestashop>zeyvro_connections_15776ba9e9a11ad287a8d3baf5833a6f'] = 'Clave API no válida:';
+$_MODULE['<{zeyvro_connections}prestashop>oauth_a71fd28efeb3cdd5ba1eaba678b78c5f'] = 'Esta página solo está disponible para un administrador de la tienda con sesión iniciada en el back office.';
+
 // source: panel_dashboard
 $_MODULE['<{zeyvro_connections}prestashop>panel_dashboard_37a88e0845413894aecb470b213b5fe0'] = 'Tus números de Google — últimos 28 días';
 $_MODULE['<{zeyvro_connections}prestashop>panel_dashboard_49aadfe77e4f75653e2f65b48f0676bc'] = 'Impresiones (GSC)';

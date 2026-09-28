@@ -67,9 +67,11 @@ class ZeyvroOAuth
     /**
      * Procesa el callback de Google (?code=...).
      *
+     * @param Cookie|null $sessionCookie cookie del Back Office del empleado, donde vive el state
+     *
      * @return array ['success' => bool, 'service' => 'gsc'|'ga4', 'error' => string]
      */
-    public function handleCallback(): array
+    public function handleCallback(?Cookie $sessionCookie = null): array
     {
         $code = Tools::getValue('code');
         $state = Tools::getValue('state');
@@ -82,7 +84,10 @@ class ZeyvroOAuth
             return ['success' => false, 'error' => 'Incomplete Google response.'];
         }
 
-        $service = $this->validateState($state);
+        if ($sessionCookie === null && $this->context) {
+            $sessionCookie = $this->context->cookie;
+        }
+        $service = $this->validateState((string) $state, $sessionCookie);
         if (!$service) {
             return ['success' => false, 'error' => 'Invalid state. Please try again.'];
         }
@@ -138,7 +143,19 @@ class ZeyvroOAuth
         $newTokenData = $oauth->refreshAccessToken($refreshToken);
 
         if (empty($newTokenData['access_token'])) {
-            self::revokeTokens($service);
+            // Un fallo del refresco (sin red, 5xx, respuesta rota) NO borra la conexion.
+            // Solo invalid_grant (RFC 6749 5.2: Google responde asi cuando el refresh token
+            // esta revocado o caducado) la da por perdida.
+            $error = substr((string) preg_replace('/[^a-z_]/', '', (string) ($newTokenData['error'] ?? 'unknown')), 0, 64);
+            $revoked = ($error === 'invalid_grant');
+            if ($revoked) {
+                self::clearTokens($service);
+            }
+            PrestaShopLogger::addLog(
+                'zeyvro_connections: ' . $service . ' token refresh failed (' . $error . '), '
+                . ($revoked ? 'tokens cleared' : 'tokens kept'),
+                2, null, 'zeyvro_connections', 0, true
+            );
 
             return false;
         }
@@ -177,6 +194,12 @@ class ZeyvroOAuth
             curl_close($ch);
         }
 
+        self::clearTokens($service);
+    }
+
+    private static function clearTokens(string $service): void
+    {
+        $prefix = 'ZEYVRO_CONN_' . strtoupper($service);
         Configuration::updateValue($prefix . '_ACCESS_TOKEN', '');
         Configuration::updateValue($prefix . '_REFRESH_TOKEN', '');
         Configuration::updateValue($prefix . '_TOKEN_EXPIRY', '');
@@ -238,32 +261,41 @@ class ZeyvroOAuth
         }
     }
 
+    /**
+     * State aleatorio, uno por servicio (el panel construye la URL de GSC y la de GA4 en la
+     * misma peticion), guardado en la cookie del Back Office del empleado.
+     */
     private function generateState(string $service): string
     {
-        $random = bin2hex(random_bytes(16));
-        $state = $service . ':' . $random;
-        if ($this->context) {
-            $this->context->cookie->__set('zeyvro_conn_oauth_state', $state);
+        $state = $service . ':' . bin2hex(random_bytes(16));
+        if ($this->context && $this->context->cookie) {
+            $this->context->cookie->__set('zeyvro_conn_oauth_state_' . $service, $state);
             $this->context->cookie->write();
         }
 
         return base64_encode($state);
     }
 
-    private function validateState(string $stateParam)
+    /**
+     * El state del callback tiene que ser exactamente el guardado en la cookie del empleado.
+     * Sin cookie, sin state guardado o distinto: se rechaza (no se tocan los tokens).
+     *
+     * @return string|false 'gsc' | 'ga4'
+     */
+    private function validateState(string $stateParam, ?Cookie $sessionCookie)
     {
-        $decoded = (string) base64_decode($stateParam);
-        $savedState = $this->context ? (string) $this->context->cookie->zeyvro_conn_oauth_state : '';
-
-        if ($decoded !== $savedState) {
-            if (!preg_match('/^(gsc|ga4):[a-f0-9]{32}$/', $decoded)) {
-                return false;
-            }
+        $decoded = (string) base64_decode($stateParam, true);
+        if (!preg_match('/^(gsc|ga4):[a-f0-9]{32}$/', $decoded)) {
+            return false;
         }
-
         [$service] = explode(':', $decoded);
 
-        return in_array($service, ['gsc', 'ga4'], true) ? $service : false;
+        $saved = $sessionCookie ? (string) $sessionCookie->__get('zeyvro_conn_oauth_state_' . $service) : '';
+        if ($saved === '' || !hash_equals($saved, $decoded)) {
+            return false;
+        }
+
+        return $service;
     }
 
     private function postToGoogle(string $url, string $postData): array

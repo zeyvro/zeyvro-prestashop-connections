@@ -121,15 +121,19 @@ class AdminZeyvroConnectionsController extends ModuleAdminController
     {
         $clientId = Tools::getValue('ZEYVRO_CONN_OAUTH_CLIENT_ID');
         $clientSecret = Tools::getValue('ZEYVRO_CONN_OAUTH_CLIENT_SECRET');
+        // Secret vacio = se conserva el guardado, como promete el campo.
+        $keepSecret = empty($clientSecret) && (string) Configuration::get('ZEYVRO_CONN_OAUTH_CLIENT_SECRET') !== '';
 
-        if (empty($clientId) || empty($clientSecret)) {
+        if (empty($clientId) || (empty($clientSecret) && !$keepSecret)) {
             $this->errors[] = $this->l('Client ID and Client Secret are required.');
 
             return;
         }
 
         Configuration::updateValue('ZEYVRO_CONN_OAUTH_CLIENT_ID', pSQL($clientId));
-        Configuration::updateValue('ZEYVRO_CONN_OAUTH_CLIENT_SECRET', pSQL($clientSecret));
+        if (!$keepSecret) {
+            Configuration::updateValue('ZEYVRO_CONN_OAUTH_CLIENT_SECRET', pSQL($clientSecret));
+        }
         $this->confirmations[] = $this->l('OAuth credentials saved.');
     }
 
