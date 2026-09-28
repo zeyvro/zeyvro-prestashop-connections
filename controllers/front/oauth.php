@@ -36,7 +36,7 @@ class Zeyvro_connectionsOauthModuleFrontController extends ModuleFrontController
     {
         // Solo para un empleado con sesion viva en el Back Office: el state OAuth vive en su
         // cookie y la URL del Back Office no se ensena a nadie mas.
-        $adminCookie = new Cookie('psAdmin', '', null, null, null, true);
+        $adminCookie = new Cookie('psAdmin', '', null, null, false, true);
         $idEmployee = (int) $adminCookie->id_employee;
         $sessionAlive = $idEmployee > 0
             && (!method_exists($adminCookie, 'isSessionAlive') || $adminCookie->isSessionAlive());
