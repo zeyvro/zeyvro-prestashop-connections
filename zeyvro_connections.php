@@ -403,7 +403,7 @@ class Zeyvro_connections extends Module
                         if (function_exists($fn) && !$fn($this)) {
                             PrestaShopLogger::addLog(
                                 'zeyvro_connections: upgrade script ' . $sv . ' failed',
-                                3, null, 'zeyvro_connections', 0, true
+                                3, null, 'ZeyvroConnections', 0, true
                             );
 
                             return;
@@ -421,7 +421,7 @@ class Zeyvro_connections extends Module
         } catch (Exception $e) {
             PrestaShopLogger::addLog(
                 'zeyvro_connections auto-upgrade error: ' . $e->getMessage(),
-                3, null, 'zeyvro_connections', 0, true
+                3, null, 'ZeyvroConnections', 0, true
             );
         }
     }

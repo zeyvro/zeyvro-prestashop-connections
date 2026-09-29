@@ -65,7 +65,7 @@ if (!trait_exists('ZeyvroModuleTrait', false)) {
             } catch (Exception $e) {
                 PrestaShopLogger::addLog(
                     '[ZeyvroModuleTrait] ensureTabs error: ' . $e->getMessage(),
-                    3, null, $this->name, 0, true
+                    3, null, 'ZeyvroConnections', 0, true
                 );
 
                 return false;

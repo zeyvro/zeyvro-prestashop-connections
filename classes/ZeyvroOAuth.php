@@ -154,7 +154,7 @@ class ZeyvroOAuth
             PrestaShopLogger::addLog(
                 'zeyvro_connections: ' . $service . ' token refresh failed (' . $error . '), '
                 . ($revoked ? 'tokens cleared' : 'tokens kept'),
-                2, null, 'zeyvro_connections', 0, true
+                2, null, 'ZeyvroConnections', 0, true
             );
 
             return false;

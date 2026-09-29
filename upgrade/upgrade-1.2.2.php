@@ -43,7 +43,7 @@ function upgrade_module_1_2_2($module)
         if (!$ok) {
             PrestaShopLogger::addLog(
                 'zeyvro_connections upgrade 1.2.2: OPcache not invalidated, the server may still serve the old code',
-                2, null, 'zeyvro_connections', 0, true
+                2, null, 'ZeyvroConnections', 0, true
             );
         }
     }

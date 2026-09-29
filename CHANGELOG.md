@@ -16,6 +16,7 @@ Format: [Keep a Changelog](https://keepachangelog.com/en/1.0.0/) · [Semantic Ve
 - **Compatibilidad anunciada: PrestaShop 8.0.0 a 9.1.3**, la versión más alta probada (antes 9.99.99).
 - `upgrade/upgrade-1.2.2.php`: sin cambios de esquema ni de configuración. Invalida en OPcache solo los `.php` del módulo y limpia su caché. Idempotente.
 - Tras actualizar, si tenías abierta la página del módulo, recárgala antes de pulsar «Conectar»: el enlace viejo ya no vale.
+- **PrestaShop 8.0.x: un fallo al renovar el token ya no rompe el panel.** El registro en el log de PrestaShop usaba un tipo de objeto con guion bajo, que PS 8.0.x rechaza con una excepción (error 500 en el panel y nada en el log). Ahora usa `ZeyvroConnections` en las 6 escrituras al log.
 
 ### Fixed (EN)
 - **Security: the Google connection is bound to your session.** The `state` value sent back by Google is random per service (GSC and GA4), stored in the employee's Back Office cookie and compared exactly (`hash_equals`). If it is missing or does not match, the callback is rejected and the stored tokens are left untouched. Before, any `state` with the right shape was accepted, so someone else could connect their own Google account to your shop.
@@ -26,6 +27,7 @@ Format: [Keep a Changelog](https://keepachangelog.com/en/1.0.0/) · [Semantic Ve
 - **Announced compatibility: PrestaShop 8.0.0 to 9.1.3**, the highest version tested (was 9.99.99).
 - `upgrade/upgrade-1.2.2.php`: no schema or configuration change. It invalidates only the module's own `.php` files in OPcache and clears its cache. Idempotent.
 - After upgrading, if the module page was open, reload it before clicking "Connect": the old link is no longer valid.
+- **PrestaShop 8.0.x: a failed token refresh no longer breaks the panel.** The PrestaShop log entry used an object type with an underscore, which PS 8.0.x rejects with an exception (error 500 on the panel and nothing in the log). It now uses `ZeyvroConnections` in the 6 log writes.
 
 ## [1.2.1] — 2026-09-12
 
