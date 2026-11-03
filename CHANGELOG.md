@@ -5,6 +5,12 @@ Format: [Keep a Changelog](https://keepachangelog.com/en/1.0.0/) · [Semantic Ve
 
 ---
 
+## 1.2.3 - 2026-11-03
+
+### Corregido (ES)
+- `PrestaShopLogger::addLog()` usa un tipo de objeto solo con letras: PS 8.0.x rechazaba el guion bajo y el registro fallaba.
+- Upgrade 1.2.3 sin cambios de esquema ni de configuración.
+
 ## [1.2.2] — 2026-09-28
 
 ### Corregido (ES)
