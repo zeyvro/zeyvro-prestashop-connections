@@ -5,6 +5,12 @@ Format: [Keep a Changelog](https://keepachangelog.com/en/1.0.0/) · [Semantic Ve
 
 ---
 
+## 1.2.4 - 2026-11-04
+
+### Cambiado (ES)
+- Compatibilidad declarada hasta PrestaShop 9.2.0 (antes 9.1.3): PS 9.2 rechazaba la instalación.
+- Upgrade 1.2.4 sin cambios de esquema ni de configuración.
+
 ## 1.2.3 - 2026-11-03
 
 ### Corregido (ES)
