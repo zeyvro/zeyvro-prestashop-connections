@@ -1,0 +1,52 @@
+<?php
+/**
+ * Zeyvro PrestaShop Module
+ *
+ * @author    Zeyvro <admin@zeyvro.com>
+ * @copyright 2026 Zeyvro
+ * @license   https://opensource.org/licenses/MIT  MIT License
+ */
+if (!defined('_PS_VERSION_')) {
+    exit;
+}
+
+/**
+ * v1.2.5 — config.xml anuncia compatibilidad hasta PrestaShop 9.2.0 (igual que zeyvro_connections.php).
+ *
+ * Sin cambios de esquema ni de configuracion: tokens, claves de IA y credenciales se quedan como estan.
+ * Invalida en OPcache solo los .php del propio modulo (como la 1.2.2). NUNCA opcache_reset().
+ * Si no puede, lo anota en el log y la actualizacion sigue.
+ *
+ * Idempotente: re-ejecutarlo es inocuo.
+ */
+function upgrade_module_1_2_5($module)
+{
+    if (filter_var(ini_get('opcache.enable'), FILTER_VALIDATE_BOOLEAN)) {
+        $ok = function_exists('opcache_invalidate');
+        if ($ok) {
+            try {
+                $files = new RecursiveIteratorIterator(
+                    new RecursiveDirectoryIterator(_PS_MODULE_DIR_ . 'zeyvro_connections/', FilesystemIterator::SKIP_DOTS)
+                );
+                foreach ($files as $file) {
+                    if ($file->isFile() && strtolower($file->getExtension()) === 'php'
+                        && !@opcache_invalidate($file->getPathname(), true)
+                    ) {
+                        $ok = false;
+                    }
+                }
+            } catch (Throwable $e) {
+                $ok = false;
+            }
+        }
+        if (!$ok) {
+            PrestaShopLogger::addLog(
+                'zeyvro_connections upgrade 1.2.5: OPcache not invalidated, the server may still serve the old code',
+                2, null, 'ZeyvroConnections', 0, true
+            );
+        }
+    }
+    $module->clearAllCaches();
+
+    return true;
+}

@@ -5,6 +5,12 @@ Format: [Keep a Changelog](https://keepachangelog.com/en/1.0.0/) · [Semantic Ve
 
 ---
 
+## 1.2.5 - 2026-11-09
+
+### Corregido (ES)
+- `config.xml` anuncia ahora compatibilidad hasta PrestaShop 9.2.0 (decía 9.1.3 desde la 1.2.4, mientras `zeyvro_connections.php` ya declaraba 9.2.0): los dos coinciden.
+- Upgrade 1.2.5 sin cambios de esquema ni de configuración. Invalida en OPcache solo los `.php` del módulo y limpia su caché. Idempotente.
+
 ## 1.2.4 - 2026-11-04
 
 ### Cambiado (ES)

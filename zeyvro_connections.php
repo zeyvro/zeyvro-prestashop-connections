@@ -39,7 +39,7 @@ class Zeyvro_connections extends Module
     {
         $this->name = 'zeyvro_connections';
         $this->tab = 'analytics_stats';
-        $this->version = '1.2.4';
+        $this->version = '1.2.5';
         $this->author = 'Zeyvro';
         $this->need_instance = 0;
         $this->bootstrap = true;
