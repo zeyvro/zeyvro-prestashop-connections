@@ -11,6 +11,7 @@ if (!defined('_PS_VERSION_')) {
 }
 
 require_once dirname(__FILE__) . '/classes/ZeyvroModuleTrait.php';
+require_once dirname(__FILE__) . '/classes/ZeyvroPhoneHome.php';
 require_once dirname(__FILE__) . '/classes/ZeyvroCache.php';
 require_once dirname(__FILE__) . '/classes/ZeyvroOAuth.php';
 require_once dirname(__FILE__) . '/classes/ZeyvroGSC.php';
@@ -39,7 +40,7 @@ class Zeyvro_connections extends Module
     {
         $this->name = 'zeyvro_connections';
         $this->tab = 'analytics_stats';
-        $this->version = '1.2.5';
+        $this->version = '1.2.6';
         $this->author = 'Zeyvro';
         $this->need_instance = 0;
         $this->bootstrap = true;
