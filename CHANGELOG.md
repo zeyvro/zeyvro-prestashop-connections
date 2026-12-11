@@ -5,6 +5,16 @@ Format: [Keep a Changelog](https://keepachangelog.com/en/1.0.0/) · [Semantic Ve
 
 ---
 
+## 1.2.8 - 2026-12-11
+
+### Cambiado (ES)
+- **Compatible con PrestaShop 9.2.1.** `ps_versions_compliancy` sube su máximo de 9.2.0 a 9.2.1 (en el PHP del módulo y en `config.xml`), para que PrestaShop 9.2.1 lo acepte. Probado en PrestaShop 9.2.1 con PHP 8.4.
+- La función del módulo no cambia. `upgrade/upgrade-1.2.8.php` no migra nada.
+
+### Changed (EN)
+- **Compatible with PrestaShop 9.2.1.** `ps_versions_compliancy` raises its maximum from 9.2.0 to 9.2.1 (in the module PHP and in `config.xml`), so PrestaShop 9.2.1 accepts it. Tested on PrestaShop 9.2.1 with PHP 8.4.
+- The module's behaviour does not change. `upgrade/upgrade-1.2.8.php` migrates nothing.
+
 ## 1.2.7 - 2026-12-11
 
 ### Cambiado (ES)
