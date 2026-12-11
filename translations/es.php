@@ -105,7 +105,7 @@ $_MODULE['<{zeyvro_connections}prestashop>zeyvro_connections_e1a028559f9f53b63f6
 // source: classes/ZeyvroPhoneHome.php (v1.2.6, aviso de instalación opt-in)
 $_MODULE['<{zeyvro_connections}prestashop>zeyvrophonehome_1bdd228669c9dd995eb664737e60786e'] = 'No tienes permiso para editar esto.';
 $_MODULE['<{zeyvro_connections}prestashop>zeyvrophonehome_b5bccda6d3a04e1d8f79846355290435'] = 'Introduce un correo electrónico válido.';
-$_MODULE['<{zeyvro_connections}prestashop>zeyvrophonehome_6e5ce0abd9f5ba0b8cfe5c6ea41a0ad2'] = 'Gracias. Recibirás por correo las novedades de nuevas versiones.';
+$_MODULE['<{zeyvro_connections}prestashop>zeyvrophonehome_815592261055af20c25287f0fe441e96'] = 'Te hemos enviado un correo para confirmar la suscripción.';
 $_MODULE['<{zeyvro_connections}prestashop>zeyvrophonehome_c4f627661d709003b1faaa82b063243b'] = 'Tu elección se ha guardado, pero no se ha podido conectar con zeyvro.com. Se reintentará automáticamente.';
 $_MODULE['<{zeyvro_connections}prestashop>zeyvrophonehome_2163bd77f08cb3cd411d3c2dda0c8bdb'] = 'Consentimiento retirado. Tus datos se han borrado de zeyvro.com.';
 $_MODULE['<{zeyvro_connections}prestashop>zeyvrophonehome_95abc7560ec64ae64d853b0cc086113c'] = 'Consentimiento retirado. No se ha podido conectar con zeyvro.com; el borrado se reintentará automáticamente.';
