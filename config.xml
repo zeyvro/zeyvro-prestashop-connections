@@ -2,7 +2,7 @@
 <module>
     <name>zeyvro_connections</name>
     <displayName><![CDATA[Zeyvro Connections]]></displayName>
-    <version><![CDATA[1.2.7]]></version>
+    <version><![CDATA[1.2.8]]></version>
     <description><![CDATA[Google OAuth hub (GSC/GA4) and AI keys manager for Zeyvro modules.]]></description>
     <author><![CDATA[Zeyvro]]></author>
     <tab><![CDATA[analytics_stats]]></tab>
@@ -12,6 +12,6 @@
     <limited_countries></limited_countries>
     <ps_versions_compliancy>
         <min>8.0.0</min>
-        <max>9.2.0</max>
+        <max>9.2.1</max>
     </ps_versions_compliancy>
 </module>

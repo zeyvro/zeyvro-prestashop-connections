@@ -40,11 +40,11 @@ class Zeyvro_connections extends Module
     {
         $this->name = 'zeyvro_connections';
         $this->tab = 'analytics_stats';
-        $this->version = '1.2.7';
+        $this->version = '1.2.8';
         $this->author = 'Zeyvro';
         $this->need_instance = 0;
         $this->bootstrap = true;
-        $this->ps_versions_compliancy = ['min' => '8.0.0', 'max' => '9.2.0'];
+        $this->ps_versions_compliancy = ['min' => '8.0.0', 'max' => '9.2.1'];
 
         parent::__construct();
 
