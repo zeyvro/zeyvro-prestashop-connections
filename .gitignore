@@ -7,3 +7,6 @@ CLAUDE.md
 .vscode/
 _docs/
 prompts/
+
+# Clave HMAC del aviso de instalación: viaja en el ZIP, nunca en el repo
+classes/zeyvro_phonehome_key.php

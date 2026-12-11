@@ -67,6 +67,12 @@ class AdminZeyvroConnectionsController extends ModuleAdminController
     {
         parent::initContent();
 
+        // v1.2.6 — aviso de instalación de Zeyvro: solo con consentimiento expreso (casilla sin marcar por defecto).
+        $phoneHome = new ZeyvroPhoneHome($this->module, $this->context);
+        $phRes = $phoneHome->process((bool) $this->access('edit'));
+        $this->confirmations = array_merge($this->confirmations, $phRes['confirmations']);
+        $this->errors = array_merge($this->errors, $phRes['errors']);
+
         $oauth = new ZeyvroOAuth($this->context);
 
         // OAuth success/error messages from callback redirect
@@ -107,6 +113,7 @@ class AdminZeyvroConnectionsController extends ModuleAdminController
         $this->content .= $this->context->smarty->fetch(
             _PS_MODULE_DIR_ . 'zeyvro_connections/views/templates/admin/panel_health.tpl'
         );
+        $this->content .= $phoneHome->render();
         $this->content .= $this->module->renderZeyvroAds();
 
         // Make content available after parent::initContent() has run
