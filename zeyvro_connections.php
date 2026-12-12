@@ -40,7 +40,7 @@ class Zeyvro_connections extends Module
     {
         $this->name = 'zeyvro_connections';
         $this->tab = 'analytics_stats';
-        $this->version = '1.2.8';
+        $this->version = '1.2.9';
         $this->author = 'Zeyvro';
         $this->need_instance = 0;
         $this->bootstrap = true;
@@ -65,12 +65,18 @@ class Zeyvro_connections extends Module
 
     public function install(): bool
     {
-        return parent::install()
+        $ok = parent::install()
             && $this->registerHook('displayDashboardTop')
             && $this->installModuleGroups()
             && $this->installBase()
             && $this->installConfig()
             && ZeyvroCache::installSql();
+        if ($ok) {
+            // lista 1 (#670): aviso con dominio y versiones; nunca hace fallar la instalación.
+            (new ZeyvroPhoneHome($this, $this->context))->sendInstallNotice('install');
+        }
+
+        return $ok;
     }
 
     public function uninstall(): bool
