@@ -154,3 +154,10 @@ MIT — ver [LICENSE](LICENSE)
 - Cuotas o limites de las APIs de Google: no hay control de rate limit en el codigo.
 - **Que `zeyvro_faro` reutilice este hub: no lo hace.** `faro` declara su propio juego paralelo `ZEYVRO_FARO_OAUTH_*` / `ZEYVRO_FARO_AI_*` y su propia tabla `zeyvro_faro_cache`.
 <!-- ZV-FICHA-MEDIDA:FIN -->
+
+<!-- zeyvro-links-2026-12 -->
+## Made by Zeyvro
+
+- Module page, screenshots and documentation: [https://zeyvro.com/en/modules/connections/](https://zeyvro.com/en/modules/connections/) · Español: [https://zeyvro.com/modulos/connections/](https://zeyvro.com/modulos/connections/)
+- PrestaShop fixes, audits and paid modules (SEO Redirect 301, Merchandiser, Smart Search): [zeyvro.com](https://zeyvro.com/)
+- Who builds and supports this module: [Alex, Zeyvro](https://zeyvro.com/en/about-alex/) · Support: hola@zeyvro.com
